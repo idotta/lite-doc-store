@@ -7,7 +7,8 @@ alternatives that were rejected, and what a regression would look like.
 Where the two conflict, the source wins, then `docs/ARCHITECTURE.md`, then this file.
 
 Measurements were taken against SQLite 3.53.3 / Microsoft.Data.Sqlite 10.0.x on .NET 10 unless
-stated otherwise. "Measured" means it was executed, not reasoned about; anything reasoned rather
+stated otherwise (the library now ships SQLite 3.55.0 / Microsoft.Data.Sqlite 11.0.1; numbers were
+not re-taken for the move). "Measured" means it was executed, not reasoned about; anything reasoned rather
 than executed says so.
 
 ---
@@ -152,7 +153,7 @@ arm, for the reasons in the section above.
 
 #### The one version-sensitive shape is refused, not documented
 
-SQLite **3.45.1** — the floor `SqliteVersionGuard` enforces, since `jsonb()` shipped in 3.45.0 — does
+SQLite **3.45.1** — the first JSONB line, and `SqliteVersionGuard`'s floor until it moved to 3.54.1 — does
 not unescape a quoted path label at all. So a member that needs the quotes **and** carries a `"` is
 **refused on every engine**, by a `PathMemberFault.QuoteInQuotedMember` arm inside `MemberFault`,
 which consults `MemberNeedsQuoting` rather than restating the quoting condition.
@@ -178,7 +179,9 @@ emitted spelling. Both builds, both functions, one document per row:
 
 On 3.45.x an index over such a key would be built over an expression that is NULL in every row — a
 **valid index over a path no row has**, vacuous and silent, the exact defect class `JsonPathResolver`
-was fixed to kill. Letting it work on the bundled engine and silently miss on the declared floor is
+was fixed to kill. The guard no longer lets the store's own connections run 3.45.x, but the file can
+be opened by any JSONB-capable engine, so the argument stands. Letting it work on the bundled engine
+and silently miss on an older one is
 the "works on some, silently wrong on others" outcome this library refuses to ship, so the key is
 refused everywhere and the caller is pointed at `ExecuteRawAsync` — truthful, because on 3.53.3 a
 *bound* path reaches the key, which an integration test asserts positively.

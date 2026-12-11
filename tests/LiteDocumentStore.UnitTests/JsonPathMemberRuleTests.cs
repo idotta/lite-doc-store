@@ -111,9 +111,9 @@ public class JsonPathMemberRuleTests
 
         // --- Refused because the quoted form is the only spelling and cannot carry a '"' -------
         //
-        // Measured on 3.45.1 (the floor SqliteVersionGuard enforces): json_extract answers NULL for
-        // '$."a.b\"c"' and jsonb_set answers 'bad JSON path', while the bundled 3.53.3 resolves
-        // both. An index over such a key would be vacuous on the declared minimum, silently, so the
+        // Measured on 3.45.1 (the first JSONB release): json_extract answers NULL for
+        // '$."a.b\"c"' and jsonb_set answers 'bad JSON path', while 3.53.3 resolves
+        // both. An index over such a key would be vacuous on the older engine, silently, so the
         // library refuses it on every engine. The backslash row beside it is the control: measured,
         // '$."a.b\\c"' reads and writes its own key on *both* builds, so escapes are not refused in
         // general — only the '"'.
@@ -439,9 +439,9 @@ public class JsonPathMemberRuleTests
         Assert.Equal("jsonPath", ex.ParamName);
         Assert.Equal(
             $"Invalid JSON path '{path}': a member name with no unquoted spelling " +
-            "cannot also contain a '\"'. SQLite 3.45.x, the minimum this library " +
-            "supports, does not unescape a quoted member name, so the key would resolve " +
-            "on a newer engine and silently match nothing on the minimum. Address it " +
+            "cannot also contain a '\"'. SQLite 3.45.x, the first release with JSONB, " +
+            "does not unescape a quoted member name, so the key would resolve " +
+            "on a newer engine and silently match nothing on an older one. Address it " +
             "through ExecuteRawAsync. (Parameter 'jsonPath')",
             ex.Message);
     }
@@ -459,8 +459,8 @@ public class JsonPathMemberRuleTests
         Assert.Equal(
             $"'Holder.Field' serializes as '{member}', which has no unquoted " +
             "spelling as a JSON path member and also contains a '\"'. SQLite 3.45.x, the " +
-            "minimum this library supports, does not unescape a quoted member name, so the " +
-            "key would resolve on a newer engine and silently match nothing on the minimum. " +
+            "first release with JSONB, does not unescape a quoted member name, so the " +
+            "key would resolve on a newer engine and silently match nothing on an older one. " +
             "Index it through ExecuteRawAsync. (Parameter 'jsonPath')",
             ex.Message);
     }

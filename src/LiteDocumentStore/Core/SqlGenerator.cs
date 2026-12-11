@@ -1694,9 +1694,9 @@ internal static class SqlGenerator
             case PathMemberFault.QuoteInQuotedMember:
                 throw new ArgumentException(
                     $"Invalid JSON path '{jsonPath}': a member name with no unquoted spelling " +
-                    "cannot also contain a '\"'. SQLite 3.45.x, the minimum this library " +
-                    "supports, does not unescape a quoted member name, so the key would resolve " +
-                    "on a newer engine and silently match nothing on the minimum. Address it " +
+                    "cannot also contain a '\"'. SQLite 3.45.x, the first release with JSONB, " +
+                    "does not unescape a quoted member name, so the key would resolve " +
+                    "on a newer engine and silently match nothing on an older one. Address it " +
                     "through ExecuteRawAsync.",
                     paramName);
 
@@ -1813,19 +1813,24 @@ internal static class SqlGenerator
     // *unquoted* is a separate question, answered by MemberNeedsQuoting below; this rule consults
     // it, because the third exclusion applies only to the members that one sends through quotes.
     //
-    // That third exclusion is a version refusal, measured on SQLite 3.45.1 (the floor
-    // SqliteVersionGuard enforces, reached through the system libsqlite3) against 3.53.3 (the build
-    // Microsoft.Data.Sqlite bundles and every test here runs on), for the key "a.b\"c" - a key that
+    // That third exclusion is a version refusal, measured on SQLite 3.45.1 (the first JSONB release,
+    // reached through the system libsqlite3) against 3.53.3 (the build Microsoft.Data.Sqlite 10.x
+    // bundled), for the key "a.b\"c" - a key that
     // genuinely needs the quotes and also carries a '"', so $."a.b\"c" is a spelling this library
     // really emits:
     //
     //   json_extract(doc, '$."a.b\"c"')       3.45.1 -> NULL             3.53.3 -> the value
     //   jsonb_set(jsonb(doc), same path, 99)  3.45.1 -> bad JSON path    3.53.3 -> writes the key
     //
-    // 3.45.1 does not unescape a quoted path label at all, so on the declared minimum an index over
+    // 3.45.1 does not unescape a quoted path label at all, so on that engine an index over
     // such a key would be a valid index over a path no row has - vacuous and silent, the exact
     // defect class JsonPathResolver was fixed to kill. The library therefore refuses the key on
     // every engine rather than letting it work on some and silently miss on others.
+    //
+    // 3.45.1 was SqliteVersionGuard's floor when this was measured; the floor is now 3.54.1 (CVE
+    // fixes), so the store's own connections never run the older engine. The refusal stays anyway:
+    // the database file outlives the process and any JSONB-capable engine (a CLI, another app) can
+    // open it and evaluate the index expression. Relaxing it is a separate decision.
     //
     // A '"' in a member that does NOT need quoting is untouched: it renders unquoted, where the
     // character is ordinary and both builds resolve it ($.a"b, measured on both). A '\' inside a
@@ -1918,8 +1923,8 @@ internal static class SqlGenerator
     //
     // The \" arm of AppendCanonicalMember below is defensive rather than reachable, and the reason
     // sits beside MemberFault: a member that needs these quotes and carries a '"' is refused there,
-    // because 3.45.1 does not unescape a quoted label and such a key resolves to nothing on the
-    // declared minimum. So only the \\ arm fires through either entry point. The \" arm stays
+    // because 3.45.1 does not unescape a quoted label and such a key resolves to nothing on that
+    // engine. So only the \\ arm fires through either entry point. The \" arm stays
     // because this is the renderer, and a renderer that dropped the escape would be wrong on its
     // own terms; ReadQuotedMember keeps accepting \" for the same reason, so a caller who writes
     // the spelling out is answered by the version refusal rather than by "unsupported escape".

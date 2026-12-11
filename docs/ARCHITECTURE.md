@@ -12,7 +12,8 @@ changing or relaxing a rule**; most of them look arbitrary until you see what th
 
 LiteDocumentStore is a .NET library (published to NuGet as `LiteDocumentStore`) that turns a single
 SQLite `.db` file into a hybrid document + relational store. C# objects are serialized to JSON and
-stored in SQLite's **JSONB** binary format (requires SQLite 3.45+); the same tables stay fully
+stored in SQLite's **JSONB** binary format (SQLite 3.45+; the store requires 3.54.1, see the version
+guard below); the same tables stay fully
 accessible to raw SQL, joins, and indexes. The design goal is explicitly *not* an opaque document DB —
 users mix document-style CRUD and relational queries freely, dropping to raw SQL through
 `ExecuteRawAsync` (the old `Connection` property is gone).
@@ -289,16 +290,18 @@ the tokenizer preserves it exactly — the bare `$` is refused by the patch targ
 DDL, while `$[0]` and `$.""` are keys *below* the root and stay legal wherever a key is.
 
 **A `"` inside a member that needs the quotes is refused — a version refusal, and the evidence is
-the measurement that used to be written here as a caveat.** SQLite 3.45.1, the floor
-`SqliteVersionGuard` enforces, does not unescape a quoted path label at all. Measured on the key
-`a.b"c` — one that genuinely needs the quotes *and* carries a `"`, so `$."a.b\"c"` is a spelling this
-library really emits — 3.45.1 answers `json_extract` with **NULL** and `jsonb_set` with **`bad JSON
-path`**, while 3.53.3, the build `Microsoft.Data.Sqlite` bundles and every test here runs on,
-resolves both. On the declared minimum an index over such a key would therefore be a **valid index
+the measurement that used to be written here as a caveat.** SQLite 3.45.1, the first JSONB release
+(and the guard's floor when this was measured), does not unescape a quoted path label at all. Measured
+on the key `a.b"c` — one that genuinely needs the quotes *and* carries a `"`, so `$."a.b\"c"` is a
+spelling this library really emits — 3.45.1 answers `json_extract` with **NULL** and `jsonb_set` with
+**`bad JSON path`**, while 3.53.3, the build `Microsoft.Data.Sqlite` 10.x bundled, resolves both. On
+3.45.x an index over such a key would therefore be a **valid index
 over a path no row has** — vacuous and silent, the exact defect class `JsonPathResolver` was fixed to
 kill. So the library refuses the key on **every** engine rather than letting it work on some and
 silently miss on others, and points the caller at `ExecuteRawAsync`, which is truthful: on 3.53.3 a
-*bound* path reaches the key.
+*bound* path reaches the key. The guard's floor is now 3.54.1, so the store's own connections never
+run 3.45.x; the refusal stays because the file outlives the process and any JSONB-capable engine can
+open it and evaluate the index. Relaxing it is a separate decision.
 
 The refusal is narrow in both directions, and each half is measured rather than judged. A `"` in a
 member that needs **no** quotes is untouched — it renders unquoted, where the character is ordinary
@@ -529,10 +532,16 @@ operation guard (`ThrowIfDisposed`) sees it. The DI registration is **Singleton 
 `ServiceLifetime` parameter is gone, because a thread-safe store with its own pool has nothing for a
 scoped registration to isolate.
 
-**SQLite version guard.** `jsonb()` shipped in SQLite 3.45.0, so `SqliteConnectionPool` runs
-`SqliteVersionGuard.EnsureSupported(Async)` on **every physical connection as it is opened** and throws
-`UnsupportedSqliteVersionException` (carrying `ActualVersion` + `MinimumVersion`) instead of letting the
-first write fail with `no such function: jsonb`. The async path reads the version through
+**SQLite version guard.** The floor is **3.54.1**: `jsonb()` shipped in 3.45.0, and 3.54.0 fixes the
+memory-safety and limit-bypass CVEs on https://www.sqlite.org/cves.html (FTS5/session heap overflows,
+R-Tree/FTS3 use-after-free, `SQLITE_LIMIT_EXPR_DEPTH` bypasses), with 3.54.1 adding a 32-bit
+heap-overflow fix. `SqliteConnectionPool` runs `SqliteVersionGuard.EnsureSupported(Async)` on **every
+physical connection as it is opened** and throws `UnsupportedSqliteVersionException` (carrying
+`ActualVersion` + `MinimumVersion`) instead of letting the first write fail with `no such function:
+jsonb` or running on an engine with known CVEs; the message says which of the two applies. The engine
+comes from the `SQLite` package (3.55.0), pulled in directly because `SQLitePCLRaw.bundle_e_sqlite3`
+3.0.5 only asks for 3.53.4; `SQLitePCLRaw.lib.e_sqlite3` must stay out of the graph, since it ships a
+same-named `e_sqlite3` and stops at 3.53.3 (CI's AOT job checks the publish folder holds exactly one). The async path reads the version through
 `SchemaIntrospector.GetSqliteVersionAsync`, the sync path queries `SELECT sqlite_version()` directly —
 the introspector is async-only. It lives in the pool, not in `DefaultConnectionFactory`, because
 `IConnectionFactory` is public — a consumer-supplied factory would otherwise open unguarded

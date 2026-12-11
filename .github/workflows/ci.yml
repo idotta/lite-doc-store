@@ -185,8 +185,28 @@ jobs:
     - name: Publish AOT verification example
       run: dotnet publish examples/AotVerification/AotVerification.csproj -c Release -r linux-x64 -o ./aot-out -warnaserror
 
+    # A consumer must get exactly one native engine. SQLitePCLRaw.lib.e_sqlite3 (the old
+    # packaging, stops at 3.53.3) and the `SQLite` package both ship runtimes/<rid>/native/
+    # libe_sqlite3.so under the same name; if both were in the graph, one would silently win.
+    # So: exactly one copy in the publish folder, and no lib.e_sqlite3 anywhere in the graph.
+    - name: Verify a single e_sqlite3
+      run: |
+        set -euo pipefail
+        mapfile -t engines < <(find ./aot-out -iname '*e_sqlite3*' -type f)
+        printf 'engine: %s\n' "${engines[@]}"
+        [ "${#engines[@]}" -eq 1 ] || { echo "expected exactly one e_sqlite3, found ${#engines[@]}"; exit 1; }
+        sha256sum "${engines[0]}"
+        assets=examples/AotVerification/obj/project.assets.json
+        if grep -qi '"SQLitePCLRaw.lib.e_sqlite3/' "$assets"; then
+          echo "SQLitePCLRaw.lib.e_sqlite3 is back in the dependency graph"; exit 1
+        fi
+        grep -o '"SQLite/[^"]*"' "$assets" | sort -u
+
     - name: Run the AOT binary
-      run: ./aot-out/AotVerification
+      run: |
+        set -euo pipefail
+        ./aot-out/AotVerification | tee aot-run.log
+        grep -E '^sqlite_version\(\)   => ' aot-run.log
 
   dependency-audit:
     name: Dependency Audit

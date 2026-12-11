@@ -295,16 +295,17 @@ internal static class JsonPathResolver
 
         // Worded apart from the two character exclusions below, because it is not one: the key is
         // perfectly expressible, and on the engine this library ships against it resolves. What
-        // refuses it is the declared floor - 3.45.1 does not unescape a quoted member name, so an
-        // index over such a key would be built over a path no row has there. The measurement is
-        // recorded beside SqlGenerator.MemberFault.
+        // refuses it is the oldest JSONB engine - 3.45.1 does not unescape a quoted member name, so
+        // an index over such a key would be built over a path no row has there. The measurement,
+        // and why it still applies above the 3.54.1 guard floor, is recorded beside
+        // SqlGenerator.MemberFault.
         if (fault == SqlGenerator.PathMemberFault.QuoteInQuotedMember)
         {
             throw new ArgumentException(
                 $"'{container.Name}.{memberName}' serializes as '{name}', which has no unquoted " +
                 "spelling as a JSON path member and also contains a '\"'. SQLite 3.45.x, the " +
-                "minimum this library supports, does not unescape a quoted member name, so the " +
-                "key would resolve on a newer engine and silently match nothing on the minimum. " +
+                "first release with JSONB, does not unescape a quoted member name, so the " +
+                "key would resolve on a newer engine and silently match nothing on an older one. " +
                 "Index it through ExecuteRawAsync.",
                 paramName);
         }

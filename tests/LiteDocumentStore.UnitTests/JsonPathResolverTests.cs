@@ -211,7 +211,7 @@ public class JsonPathResolverTests
     // The recovery advice has to split by reason, because only one of these is reachable by nothing.
     // An apostrophe only breaks the interpolated literal - measured, a bound '$.a''b' reads its own
     // key, so ExecuteRawAsync really does reach it, and so does a member that needs the $."quoted"
-    // form while also carrying a '"', which is refused for what the declared minimum engine does
+    // form while also carrying a '"', which is refused for what the oldest JSONB engine does
     // with the quotes rather than for the character. A U+0000 member is reachable by nothing, so
     // sending the caller to raw SQL would be false advice. A '.' or a '[' is no longer a fault at
     // all: AppendCanonicalMember writes such a member quoted.

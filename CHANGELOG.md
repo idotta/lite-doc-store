@@ -9,6 +9,41 @@ is not lost, it is in git — `git log v0.3.0..v0.4.0` for one release, `git tag
 
 ## [Unreleased]
 
+The native SQLite moves to 3.55.0, taken from the sqlite.org `SQLite` package through the
+SQLitePCLRaw 3.x chain, and the store now refuses an engine older than 3.54.1. A consumer gets
+exactly one `e_sqlite3`, with no build workaround.
+
+### Breaking changes
+
+- **The minimum SQLite version is 3.54.1** (was 3.45.0). SQLite 3.54.0 fixes the memory-safety and
+  limit-bypass CVEs listed on https://www.sqlite.org/cves.html (FTS5 and session-extension heap
+  overflows, R-Tree and FTS3 use-after-free, `SQLITE_LIMIT_EXPR_DEPTH` bypasses), and 3.54.1 adds a
+  32-bit heap-overflow fix. Opening a connection on an older engine throws
+  `UnsupportedSqliteVersionException` with `MinimumVersion` 3.54.1. This only affects applications
+  that swap in their own engine (a system `libsqlite3`, another SQLitePCLRaw bundle); the bundled one
+  is 3.55.0. *Remedy:* load SQLite 3.54.1 or later.
+- **Microsoft.Data.Sqlite 11.0.1** (was 10.0.12), which runs on SQLitePCLRaw 3.x and still targets
+  `net10.0`. An application that references Microsoft.Data.Sqlite (≥ 11.0.1), `SQLitePCLRaw.core` or
+  `SQLitePCLRaw.bundle_e_sqlite3` (≥ 3.0.5) directly at a lower version gets NuGet's NU1605 downgrade
+  error and must raise it; one that references `SQLitePCLRaw.lib.e_sqlite3` should drop it.
+
+### Changed
+
+- **Dependencies:** `SQLitePCLRaw.lib.e_sqlite3` is gone. The library references `Microsoft.Data.Sqlite`
+  11.0.1, `SQLitePCLRaw.core` 3.0.5 and `SQLite` 3.55.0. The `SQLite` package ships the same
+  `runtimes/<rid>/native/e_sqlite3` file name as `lib.e_sqlite3`, so a consumer that had both in its
+  graph (and had to delete one at build time) now gets a single engine. `SQLite` is referenced
+  directly because `SQLitePCLRaw.bundle_e_sqlite3` 3.0.5 only requires 3.53.4.
+- The path-member refusal messages (a `"` inside a member that needs quotes) no longer call 3.45.x
+  "the minimum this library supports"; they name it as the first release with JSONB. The refusal
+  itself is unchanged.
+
+### Tests and CI
+
+- An integration test pins the loaded engine at `sqlite_version()` ≥ 3.54.1.
+- The AOT gate prints and checks the engine version, and CI fails unless the publish folder holds
+  exactly one `e_sqlite3` and `SQLitePCLRaw.lib.e_sqlite3` is absent from the dependency graph.
+
 ## [0.8.0] - 2026-10-06
 
 0.8.0 binds query and patch values the way the store's serializer writes them, so string enums
