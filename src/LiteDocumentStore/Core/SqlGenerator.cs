@@ -1813,9 +1813,9 @@ internal static class SqlGenerator
     // *unquoted* is a separate question, answered by MemberNeedsQuoting below; this rule consults
     // it, because the third exclusion applies only to the members that one sends through quotes.
     //
-    // That third exclusion is a version refusal, measured on SQLite 3.45.1 (a 3.45 build; JSONB shipped in 3.45.0,
-    // reached through the system libsqlite3) against 3.53.3 (the build Microsoft.Data.Sqlite 10.x
-    // bundled), for the key "a.b\"c" - a key that
+    // That third exclusion is a version refusal, measured on SQLite 3.45.1 (a 3.45 build; JSONB
+    // shipped in 3.45.0, reached through the system libsqlite3) against 3.53.3 (the build
+    // Microsoft.Data.Sqlite 10.x bundled), for the key "a.b\"c" - a key that
     // genuinely needs the quotes and also carries a '"', so $."a.b\"c" is a spelling this library
     // really emits:
     //

@@ -182,9 +182,10 @@ Console.WriteLine($"Count after delete => {await store.CountAsync<Person>()}");
 
 Console.WriteLine($"Healthy            => {await store.IsHealthyAsync()}");
 
-// The engine the published binary actually loaded. CI greps this line, and the floor is asserted
-// here too so a stale e_sqlite3 next to the binary fails the gate rather than only the guard.
-Console.WriteLine($"sqlite_version()   => {await store.ExecuteRawAsync(EngineCheck.ReadAtLeast3541Async)}");
+// The engine the published binary actually loaded, for CI to record. No floor check here: the
+// store's guard refuses a connection below 3.54.1 as it opens, so an older engine has already
+// failed the gate before this line runs.
+Console.WriteLine($"sqlite_version()   => {await store.ExecuteRawAsync(EngineCheck.ReadVersionAsync)}");
 
 // The expression overload is walked for member names only, never compiled - this gate proves it.
 await store.DropIndexAsync<Person>(p => p.Email);
@@ -196,15 +197,12 @@ Console.WriteLine("\nAOT verification completed - all operations ran with source
 
 static class EngineCheck
 {
-    public static async Task<string> ReadAtLeast3541Async(
+    public static async Task<string?> ReadVersionAsync(
         Microsoft.Data.Sqlite.SqliteConnection connection, CancellationToken cancellationToken)
     {
         using var command = connection.CreateCommand();
         command.CommandText = "SELECT sqlite_version()";
-        var reported = (string?)await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false);
-        return Version.TryParse(reported, out var loaded) && loaded >= new Version(3, 54, 1)
-            ? reported!
-            : throw new InvalidOperationException($"Loaded SQLite '{reported}' is below 3.54.1.");
+        return (string?)await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false);
     }
 }
 

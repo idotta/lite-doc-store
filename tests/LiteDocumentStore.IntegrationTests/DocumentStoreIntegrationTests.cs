@@ -565,14 +565,10 @@ public class DocumentStoreIntegrationTests : IDisposable
         var isHealthy = await _store.IsHealthyAsync();
 
         // Assert
+        // The guard behind IsHealthyAsync refuses anything below its floor, so healthy already
+        // means 3.54.1+; the loaded engine itself is pinned by
+        // SqliteVersionGuardIntegrationTests.BundledEngine_IsTheDirectlyReferencedSQLitePackage.
         Assert.True(isHealthy);
-
-        // Verify SQLite version is 3.54.1+ (the guard's floor)
-        var version = await QueryStringAsync("SELECT sqlite_version()");
-        Assert.NotNull(version);
-        Assert.True(Version.TryParse(version, out var sqliteVersion));
-        Assert.True(sqliteVersion >= new Version(3, 54, 1),
-            $"SQLite version {sqliteVersion} should be 3.54.1 or higher");
     }
 
     [Fact]

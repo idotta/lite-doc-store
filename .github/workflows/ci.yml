@@ -158,6 +158,22 @@ jobs:
           fi
         done
 
+        # What consumers get is the nuspec's dependency list, not this repo's lock state: the
+        # SQLite engine at or above the guard's floor, the provider #148 moved to, and never the
+        # old lib.e_sqlite3 packaging (same native file name; two engines would compete).
+        nuspec=$(unzip -p "$nupkg" '*.nuspec')
+        dep_version() { grep -oP "<dependency id=\"$1\" version=\"\[?\K[^\"\],]+" <<<"$nuspec" | head -n1; }
+        sqlite=$(dep_version 'SQLite')
+        [ -n "$sqlite" ] || { echo "nuspec has no SQLite dependency"; exit 1; }
+        [ "$(printf '%s\n' 3.54.1 "$sqlite" | sort -V | head -n1)" = 3.54.1 ] \
+          || { echo "nuspec SQLite $sqlite is below 3.54.1"; exit 1; }
+        mds=$(dep_version 'Microsoft.Data.Sqlite')
+        [ "$mds" = 11.0.1 ] || { echo "nuspec Microsoft.Data.Sqlite is '$mds', expected 11.0.1"; exit 1; }
+        if grep -qi 'id="SQLitePCLRaw.lib.e_sqlite3"' <<<"$nuspec"; then
+          echo "nuspec depends on SQLitePCLRaw.lib.e_sqlite3"; exit 1
+        fi
+        echo "nuspec: SQLite $sqlite, Microsoft.Data.Sqlite $mds, no lib.e_sqlite3"
+
     - name: Upload package
       uses: actions/upload-artifact@v7
       with:
