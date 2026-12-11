@@ -290,8 +290,8 @@ the tokenizer preserves it exactly — the bare `$` is refused by the patch targ
 DDL, while `$[0]` and `$.""` are keys *below* the root and stay legal wherever a key is.
 
 **A `"` inside a member that needs the quotes is refused — a version refusal, and the evidence is
-the measurement that used to be written here as a caveat.** SQLite 3.45.1, the first JSONB release
-(and the guard's floor when this was measured), does not unescape a quoted path label at all. Measured
+the measurement that used to be written here as a caveat.** SQLite 3.45.1, a build of 3.45
+(the line `jsonb()` shipped in; 3.45.0 was the guard's floor until 3.54.1), does not unescape a quoted path label at all. Measured
 on the key `a.b"c` — one that genuinely needs the quotes *and* carries a `"`, so `$."a.b\"c"` is a
 spelling this library really emits — 3.45.1 answers `json_extract` with **NULL** and `jsonb_set` with
 **`bad JSON path`**, while 3.53.3, the build `Microsoft.Data.Sqlite` 10.x bundled, resolves both. On

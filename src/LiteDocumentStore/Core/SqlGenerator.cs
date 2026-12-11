@@ -1813,7 +1813,7 @@ internal static class SqlGenerator
     // *unquoted* is a separate question, answered by MemberNeedsQuoting below; this rule consults
     // it, because the third exclusion applies only to the members that one sends through quotes.
     //
-    // That third exclusion is a version refusal, measured on SQLite 3.45.1 (the first JSONB release,
+    // That third exclusion is a version refusal, measured on SQLite 3.45.1 (a 3.45 build; JSONB shipped in 3.45.0,
     // reached through the system libsqlite3) against 3.53.3 (the build Microsoft.Data.Sqlite 10.x
     // bundled), for the key "a.b\"c" - a key that
     // genuinely needs the quotes and also carries a '"', so $."a.b\"c" is a spelling this library
@@ -1827,7 +1827,7 @@ internal static class SqlGenerator
     // defect class JsonPathResolver was fixed to kill. The library therefore refuses the key on
     // every engine rather than letting it work on some and silently miss on others.
     //
-    // 3.45.1 was SqliteVersionGuard's floor when this was measured; the floor is now 3.54.1 (CVE
+    // SqliteVersionGuard's floor was 3.45.0 when this was measured; it is now 3.54.1 (CVE
     // fixes), so the store's own connections never run the older engine. The refusal stays anyway:
     // the database file outlives the process and any JSONB-capable engine (a CLI, another app) can
     // open it and evaluate the index expression. Relaxing it is a separate decision.

@@ -111,7 +111,7 @@ public class JsonPathMemberRuleTests
 
         // --- Refused because the quoted form is the only spelling and cannot carry a '"' -------
         //
-        // Measured on 3.45.1 (the first JSONB release): json_extract answers NULL for
+        // Measured on 3.45.1 (a 3.45 build; JSONB shipped in 3.45.0): json_extract answers NULL for
         // '$."a.b\"c"' and jsonb_set answers 'bad JSON path', while 3.53.3 resolves
         // both. An index over such a key would be vacuous on the older engine, silently, so the
         // library refuses it on every engine. The backslash row beside it is the control: measured,

@@ -216,7 +216,7 @@ public sealed class JsonPathMemberRuleIntegrationTests
 
     // The version refusal, against the engine that does *not* need it. A member with no unquoted
     // spelling that also carries a '"' is refused on every route, although the bundled engine
-    // resolves such a key perfectly — which is the point: on 3.45.1, the first JSONB release,
+    // resolves such a key perfectly — which is the point: on 3.45.1, a 3.45 (first JSONB) build,
     // json_extract answers NULL for that path and jsonb_set answers 'bad JSON path', so an
     // index over the key would be vacuous and silent there. Nothing below asserts 3.45.1 behaviour;
     // the last block instead proves the recovery the message names is truthful on this engine.
