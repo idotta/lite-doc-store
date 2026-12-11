@@ -12,15 +12,15 @@ namespace LiteDocumentStore.UnitTests;
 public sealed class SqliteVersionGuardTests
 {
     [Fact]
-    public void MinimumVersion_IsTheFirstReleaseWithJsonb()
+    public void MinimumVersion_IsTheFirstPatchedReleaseOfThe354Line()
     {
-        Assert.Equal(new Version(3, 45, 0), SqliteVersionGuard.MinimumVersion);
+        Assert.Equal(new Version(3, 54, 1), SqliteVersionGuard.MinimumVersion);
+        Assert.Equal(new Version(3, 45, 0), SqliteVersionGuard.JsonbVersion);
     }
 
     [Theory]
-    [InlineData("3.45.0")]
-    [InlineData("3.45.1")]
-    [InlineData("3.50.3")]
+    [InlineData("3.54.1")]
+    [InlineData("3.55.0")]
     [InlineData("4.0.0")]
     public void Validate_WithASupportedVersion_ReturnsIt(string reported)
     {
@@ -34,14 +34,31 @@ public sealed class SqliteVersionGuardTests
     [InlineData("3.45")]      // 3.45 parses as 3.45.-1, which is below 3.45.0
     [InlineData("3.7.17")]
     [InlineData("2.8.17")]
-    public void Validate_WithATooOldVersion_ThrowsWithBothVersions(string reported)
+    public void Validate_WithAVersionWithoutJsonb_ThrowsWithBothVersionsAndNamesJsonb(string reported)
     {
         var ex = Assert.Throws<UnsupportedSqliteVersionException>(() => SqliteVersionGuard.Validate(reported));
 
         Assert.Equal(Version.Parse(reported).ToString(), ex.ActualVersion);
         Assert.Equal(SqliteVersionGuard.MinimumVersion, ex.MinimumVersion);
-        Assert.Contains("3.45.0", ex.Message, StringComparison.Ordinal);
+        Assert.Contains("3.54.1", ex.Message, StringComparison.Ordinal);
         Assert.Contains("jsonb()", ex.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("3.45.0")]
+    [InlineData("3.45.1")]
+    [InlineData("3.53.3")]    // the last SQLitePCLRaw.lib.e_sqlite3 build
+    [InlineData("3.54.0")]
+    [InlineData("3.54")]      // 3.54 parses as 3.54.-1, which is below 3.54.1
+    public void Validate_WithJsonbButBelowTheSecurityFloor_ThrowsAndNamesTheCves(string reported)
+    {
+        var ex = Assert.Throws<UnsupportedSqliteVersionException>(() => SqliteVersionGuard.Validate(reported));
+
+        Assert.Equal(Version.Parse(reported).ToString(), ex.ActualVersion);
+        Assert.Equal(SqliteVersionGuard.MinimumVersion, ex.MinimumVersion);
+        Assert.Contains("3.54.1", ex.Message, StringComparison.Ordinal);
+        Assert.Contains("CVE", ex.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("jsonb()", ex.Message, StringComparison.Ordinal);
     }
 
     [Theory]

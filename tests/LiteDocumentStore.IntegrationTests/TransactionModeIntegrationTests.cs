@@ -139,14 +139,19 @@ public class TransactionModeIntegrationTests : IDisposable
         await using var first = await store.BeginTransactionAsync(TransactionMode.Immediate);
 
         var blocked = TimeBlockedBeginAsync(store);
-        var completed = await Task.WhenAny(blocked, Task.Delay(TimeSpan.FromSeconds(20)));
-
-        Assert.True(
-            ReferenceEquals(completed, blocked),
-            "The blocked BEGIN IMMEDIATE never came back: the command timeout was left at the provider's infinite 0.");
+        TimeSpan elapsed;
+        try
+        {
+            elapsed = await blocked.WaitAsync(TimeSpan.FromSeconds(20));
+        }
+        catch (TimeoutException)
+        {
+            Assert.Fail("The blocked BEGIN IMMEDIATE never came back: the command timeout was left at the provider's infinite 0.");
+            throw;
+        }
 
         // One second of provider retries is the shortest bound it can express.
-        Assert.InRange((await blocked).TotalMilliseconds, 0, 10_000);
+        Assert.InRange(elapsed.TotalMilliseconds, 0, 10_000);
 
         await first.RollbackAsync();
     }

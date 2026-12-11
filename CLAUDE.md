@@ -73,6 +73,9 @@ wraps any convention, claims names `OrdinalIgnoreCase` and screens them as ident
 - Rent is bounded by `PoolWaitTimeoutMs` (copied in `Clone()`). Leaked transactions are recovered by the
   finalizer via `AbandonLease`. The pool **never disposes its `SemaphoreSlim`**, and every site that
   banks a connection re-checks `_disposed` after `_idle.Add`.
+- SQLite floor is **3.54.1** (CVE fixes; JSONB alone needs 3.45). The engine comes from the `SQLite`
+  package, referenced directly; **never add `SQLitePCLRaw.lib.e_sqlite3`** (same-named native file,
+  stops at 3.53.3). CI's AOT job requires exactly one `e_sqlite3` in the publish folder.
 - Version/page-size guards run in the pool on every open. `IConnectionFactory` declares **only**
   `CreateConnection(Async)` — never re-add `Configure*`. Decorate `DefaultConnectionFactory`.
 - PRAGMA order: `page_size` before `journal_mode`; `foreign_keys` always stated; WAL on in-memory

@@ -5,10 +5,11 @@ namespace LiteDocumentStore.Exceptions;
 /// requires, or reports a version string that cannot be parsed.
 /// </summary>
 /// <remarks>
-/// Every document is stored through SQLite's <c>jsonb()</c> function, which first shipped in
-/// SQLite 3.45.0. On an older library the store would open successfully and then fail on the
-/// first write with <c>SqliteException: no such function: jsonb</c>, so the version is checked
-/// when a connection is opened and this exception is thrown instead.
+/// The store requires SQLite 3.54.1. Every document is stored through SQLite's <c>jsonb()</c>
+/// function, which first shipped in SQLite 3.45.0: on an older library the store would open
+/// successfully and then fail on the first write with <c>SqliteException: no such function:
+/// jsonb</c>. Releases before 3.54.1 also carry memory-safety CVEs that 3.54.0 and 3.54.1 fix. The
+/// version is checked when a connection is opened and this exception is thrown instead.
 /// </remarks>
 public class UnsupportedSqliteVersionException : LiteDocumentStoreException
 {

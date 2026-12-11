@@ -21,7 +21,7 @@ This repository uses GitHub Actions for Continuous Integration and Continuous De
 **Purpose:**
 Core CI: the code builds, tests pass, the samples still run against the current API, the package is well formed, the AOT claim is proven by an actual Native AOT publish + run, and no vulnerable dependency slips in.
 
-**Why the matrix is on the test job only:** what differs per OS is file locking, path handling and WAL sidecar deletion — the integration tests carry Windows-specific file-lock workarounds that a Linux-only pipeline never exercised. The bundled SQLite does *not* differ: the native `e_sqlite3` ships with the pinned `SQLitePCLRaw.lib.e_sqlite3` package, so every runner gets the same version. Packing, AOT publishing, the dependency audit and CodeQL would re-prove the same thing on each runner, so they stay single-OS.
+**Why the matrix is on the test job only:** what differs per OS is file locking, path handling and WAL sidecar deletion — the integration tests carry Windows-specific file-lock workarounds that a Linux-only pipeline never exercised. The bundled SQLite does *not* differ: the native `e_sqlite3` ships with the pinned `SQLite` package (sqlite.org), so every runner gets the same version. Packing, AOT publishing, the dependency audit and CodeQL would re-prove the same thing on each runner, so they stay single-OS.
 
 **Artifacts:**
 - Test results (TRX) and the coverage HTML report
@@ -143,9 +143,10 @@ workflow, never uploaded to a coverage service, so a Codecov badge would render 
 
 1. Check the workflow logs for detailed error messages
 2. Ensure all dependencies are compatible with .NET 10
-3. Verify SQLite 3.45+ is available — the native library comes from the pinned
-   `SQLitePCLRaw.lib.e_sqlite3` package in `Directory.Packages.props`, not from
-   Microsoft.Data.Sqlite's own transitive version
+3. Verify SQLite 3.54.1+ is loaded — the native library comes from the `SQLite` package pinned in
+   `Directory.Packages.props` (above the 3.53.4 `SQLitePCLRaw.bundle_e_sqlite3` asks for), and
+   `SQLitePCLRaw.lib.e_sqlite3` must not be in the graph (the AOT job fails if the publish folder
+   holds more than one `e_sqlite3`)
 
 ### Publish Failures
 

@@ -17,9 +17,10 @@ Native-AOT / trim compatible.
 dotnet add package LiteDocumentStore
 ```
 
-**Requirements:** .NET 10, and SQLite 3.45+ for JSONB — the bundled native SQLite already satisfies
-this, and every connection is checked as it opens, so an older one fails fast with
-`UnsupportedSqliteVersionException` instead of `no such function: jsonb`.
+**Requirements:** .NET 10, and SQLite 3.54.1+ — JSONB needs 3.45, and 3.54.0/3.54.1 fix
+memory-safety CVEs, so the store refuses anything older. The bundled native SQLite (3.55.0, from the
+`SQLite` package) already satisfies this, and every connection is checked as it opens, so an older
+engine fails fast with `UnsupportedSqliteVersionException`.
 
 **Upgrading from 0.4.0?** [CHANGELOG.md](CHANGELOG.md) lists what breaks and what to do about each
 one — several of the breaks are silent.
@@ -302,9 +303,12 @@ write workloads.
 ## Dependencies
 
 - .NET 10
-- Microsoft.Data.Sqlite
-- SQLitePCLRaw.lib.e_sqlite3 — referenced directly and pinned, rather than taken transitively, to
-  keep the native SQLite on a version without known advisories
+- Microsoft.Data.Sqlite 11 — the provider on the SQLitePCLRaw 3.x chain (`bundle_e_sqlite3` 3.x)
+- SQLite (the sqlite.org package that carries the native `e_sqlite3`) — referenced directly at 3.55.0,
+  rather than taken transitively at the bundle's 3.53.4, so the native engine is past 3.54.1. It is
+  the only `e_sqlite3` in the graph: don't add `SQLitePCLRaw.lib.e_sqlite3` (the older packaging,
+  which ships a file of the same name) next to it
+- SQLitePCLRaw.core — referenced directly for `sqlite3_get_autocommit`
 - Microsoft.Extensions.DependencyInjection.Abstractions / Logging.Abstractions
 
 ## CI/CD

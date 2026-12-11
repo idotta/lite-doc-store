@@ -7,22 +7,19 @@
 
   <!-- Runtime: SQLite data access + the pinned native binary -->
   <ItemGroup>
-    <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.12" />
-    <!-- Pinned to a build with patched SQLite (>=3.50.2) to clear NU1903 / CVE-2025-6965:
-         Microsoft.Data.Sqlite still pulls the vulnerable SQLitePCLRaw.lib.e_sqlite3 2.1.11
-         transitively. Native bundle only (no managed deps), so the 2.x managed layer stays
-         intact and it remains Native-AOT compatible. Benchmarks mirror this same pin.
-
-         The ID is deprecated ("Legacy", alternate SourceGear.sqlite3) and unlisted from 3.50.3
-         on, and it is kept deliberately: the override only works because it shares the ID of
-         the vulnerable transitive package. Referencing SourceGear.sqlite3 instead leaves
-         SQLitePCLRaw.lib.e_sqlite3 2.1.11 in the graph and NU1903 comes back (measured), and
-         both packages ship the same runtimes/<rid>/native/e_sqlite3 asset, so they cannot both
-         be referenced. Moving off it means taking the whole SQLitePCLRaw 3.x chain
-         (bundle -> config.e_sqlite3 + SQLite + managed core 3.x) under a Microsoft.Data.Sqlite
-         built against core 2.1.x — a migration with its own validation, not a pin swap. -->
-    <PackageVersion Include="SQLitePCLRaw.lib.e_sqlite3" Version="3.53.3" />
-    <!-- The managed layer Microsoft.Data.Sqlite 10.0.11 itself depends on. Referenced directly
+    <!-- 11.x is the provider built on the SQLitePCLRaw 3.x chain: Microsoft.Data.Sqlite.Core +
+         SQLitePCLRaw.bundle_e_sqlite3 3.0.5 -> config/provider.e_sqlite3 + the `SQLite` package
+         (owner sqlite.org), which carries the native e_sqlite3. Its only lib asset is net10.0,
+         so the library's target is unchanged. -->
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="11.0.1" />
+    <!-- The native engine. bundle_e_sqlite3 3.0.5 asks for SQLite >= 3.53.4; this direct
+         reference lifts every consumer to 3.55.0, past the 3.54.1 floor SqliteVersionGuard enforces
+         (see docs/ARCHITECTURE.md §SQLite version guard for why that floor). Never bring SQLitePCLRaw.lib.e_sqlite3 back: it is the
+         previous packaging of the same engine (it stops at 3.53.3) and ships
+         runtimes/<rid>/native/e_sqlite3 under the same file name, so a consumer would get two
+         engines competing for one output path. -->
+    <PackageVersion Include="SQLite" Version="3.55.0" />
+    <!-- The managed layer Microsoft.Data.Sqlite 11.0.1 itself depends on. Referenced directly
          because the pool calls sqlite3_get_autocommit to decide whether a returned connection
          still carries a transaction; see SqliteSessionState. -->
     <PackageVersion Include="SQLitePCLRaw.core" Version="3.0.5" />

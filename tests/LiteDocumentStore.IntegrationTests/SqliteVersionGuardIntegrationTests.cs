@@ -6,9 +6,9 @@ using Xunit;
 namespace LiteDocumentStore.IntegrationTests;
 
 /// <summary>
-/// Regression tests for the SQLite 3.45+ guard: the store must refuse an old library when a
+/// Regression tests for the SQLite 3.54.1+ guard: the store must refuse an old library when a
 /// connection is opened, instead of failing later on the first write with
-/// <c>no such function: jsonb</c>.
+/// <c>no such function: jsonb</c> or running on an engine with known CVEs.
 /// </summary>
 [Trait("Category", "Integration")]
 public sealed class SqliteVersionGuardIntegrationTests
@@ -55,7 +55,7 @@ public sealed class SqliteVersionGuardIntegrationTests
         var ex = await Assert.ThrowsAsync<UnsupportedSqliteVersionException>(() => pool.InitializeAsync());
 
         Assert.Equal("3.44.2", ex.ActualVersion);
-        Assert.Equal(new Version(3, 45, 0), ex.MinimumVersion);
+        Assert.Equal(new Version(3, 54, 1), ex.MinimumVersion);
 
         // The rejected connection must not be counted or leaked into the idle bag.
         Assert.Equal(0, pool.ConnectionCount);
@@ -114,6 +114,22 @@ public sealed class SqliteVersionGuardIntegrationTests
 
         Assert.True(Version.Parse(reported) >= new Version(3, 45, 0), $"SQLite {reported} is too old for JSONB");
         Assert.True(await store.IsHealthyAsync());
+    }
+
+    [Fact]
+    public async Task BundledEngine_IsAtLeastTheSecurityFloor()
+    {
+        // Pins the engine the package graph actually loads, independently of the guard's constant:
+        // if a dependency change ever brought an older e_sqlite3 back (SQLitePCLRaw.lib.e_sqlite3
+        // stops at 3.53.3), the guard would refuse every connection and this names the cause.
+        using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT sqlite_version()";
+        var reported = (string?)await command.ExecuteScalarAsync();
+
+        Assert.True(Version.TryParse(reported, out var version), $"unparsable sqlite_version(): '{reported}'");
+        Assert.True(version >= new Version(3, 54, 1), $"the bundled SQLite is {version}; 3.54.1 or later is required");
     }
 
     [Fact]

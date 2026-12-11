@@ -567,12 +567,12 @@ public class DocumentStoreIntegrationTests : IDisposable
         // Assert
         Assert.True(isHealthy);
 
-        // Verify SQLite version is 3.45+
+        // Verify SQLite version is 3.54.1+ (the guard's floor)
         var version = await QueryStringAsync("SELECT sqlite_version()");
         Assert.NotNull(version);
         Assert.True(Version.TryParse(version, out var sqliteVersion));
-        Assert.True(sqliteVersion >= new Version(3, 45, 0),
-            $"SQLite version {sqliteVersion} should be 3.45.0 or higher for JSONB support");
+        Assert.True(sqliteVersion >= new Version(3, 54, 1),
+            $"SQLite version {sqliteVersion} should be 3.54.1 or higher");
     }
 
     [Fact]
