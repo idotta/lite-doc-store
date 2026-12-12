@@ -48,7 +48,7 @@ public sealed class NulPathIntegrationTests : IAsyncLifetime
 
     private IDocumentStore _store = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         var options = DocumentStoreOptions.ForInMemory();
         options.SerializerOptions = new JsonSerializerOptions
@@ -60,7 +60,7 @@ public sealed class NulPathIntegrationTests : IAsyncLifetime
         await _store.CreateTableAsync<Bag>();
     }
 
-    public async Task DisposeAsync() => await _store.DisposeAsync();
+    public async ValueTask DisposeAsync() => await _store.DisposeAsync();
 
     // --- The string-path route -----------------------------------------------------------------
 

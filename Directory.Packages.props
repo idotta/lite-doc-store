@@ -34,16 +34,15 @@
 
   <!-- Build / packaging tooling -->
   <ItemGroup>
-    <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="10.0.401" />
+    <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.101" />
   </ItemGroup>
 
-  <!-- Test -->
+  <!-- Test: xunit v3 on Microsoft.Testing.Platform (global.json selects the MTP runner), so no
+       Microsoft.NET.Test.Sdk, xunit.runner.visualstudio or VSTest coverlet.collector. -->
   <ItemGroup>
-    <PackageVersion Include="coverlet.collector" Version="10.1.1" />
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.10.1" />
+    <PackageVersion Include="coverlet.MTP" Version="10.1.1" />
     <PackageVersion Include="Moq" Version="4.21.0" />
-    <PackageVersion Include="xunit" Version="2.9.3" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
+    <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.4" />
   </ItemGroup>
 
   <!-- Benchmark-only: comparison baselines, not library dependencies -->

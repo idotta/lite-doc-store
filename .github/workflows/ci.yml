@@ -52,11 +52,13 @@ jobs:
     - name: Build
       run: dotnet build --configuration Release --no-restore
 
+    # xunit v3 on Microsoft.Testing.Platform (global.json selects the runner): TRX comes from
+    # xunit's own reporter, coverage from coverlet.MTP as cobertura for the report step below.
     - name: Run Unit Tests
-      run: dotnet test tests/LiteDocumentStore.UnitTests/LiteDocumentStore.UnitTests.csproj --configuration Release --verbosity normal --logger "trx;LogFileName=unit-test-results.trx" --collect:"XPlat Code Coverage"
+      run: dotnet test --project tests/LiteDocumentStore.UnitTests/LiteDocumentStore.UnitTests.csproj --configuration Release --no-build --results-directory TestResults --report-xunit-trx --report-xunit-trx-filename unit-test-results.trx --coverlet --coverlet-output-format cobertura
 
     - name: Run Integration Tests
-      run: dotnet test tests/LiteDocumentStore.IntegrationTests/LiteDocumentStore.IntegrationTests.csproj --configuration Release --verbosity normal --logger "trx;LogFileName=integration-test-results.trx" --collect:"XPlat Code Coverage"
+      run: dotnet test --project tests/LiteDocumentStore.IntegrationTests/LiteDocumentStore.IntegrationTests.csproj --configuration Release --no-build --results-directory TestResults --report-xunit-trx --report-xunit-trx-filename integration-test-results.trx --coverlet --coverlet-output-format cobertura
 
     # The examples are compiled by the solution build above; running them is what catches
     # a sample that still compiles but no longer works against the current API.
@@ -71,7 +73,7 @@ jobs:
       if: always() && matrix.os == 'ubuntu-latest'
       run: |
         dotnet tool install --global dotnet-reportgenerator-globaltool
-        reportgenerator -reports:'**/TestResults/**/coverage.cobertura.xml' -targetdir:coverage-report -reporttypes:'Html;MarkdownSummaryGithub;TextSummary;JsonSummary'
+        reportgenerator -reports:'TestResults/coverage.cobertura*.xml' -targetdir:coverage-report -reporttypes:'Html;MarkdownSummaryGithub;TextSummary;JsonSummary'
         cat coverage-report/Summary.txt >> "$GITHUB_STEP_SUMMARY"
 
     # Gates on the numbers the step above already computed. Deliberately not `if: always()`:

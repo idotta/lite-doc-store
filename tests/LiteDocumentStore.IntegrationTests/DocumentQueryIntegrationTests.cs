@@ -41,7 +41,7 @@ public sealed class DocumentQueryIntegrationTests : IAsyncLifetime
 
     private IDocumentStore _store = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         _store = await new DocumentStoreFactory().CreateAsync(DocumentStoreOptions.ForInMemory());
         await _store.CreateTableAsync<Widget>();
@@ -61,7 +61,7 @@ public sealed class DocumentQueryIntegrationTests : IAsyncLifetime
         });
     }
 
-    public async Task DisposeAsync() => await _store.DisposeAsync();
+    public async ValueTask DisposeAsync() => await _store.DisposeAsync();
 
     // Ids are compared as one comma-joined string, so an assertion reads as a sequence.
     private static string Join(IEnumerable<Widget> widgets) => string.Join(',', widgets.Select(w => w.Id));
@@ -803,14 +803,14 @@ public sealed class DocumentQueryValueBindingIntegrationTests : IAsyncLifetime
 
     private IDocumentStore _store = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         _store = await new DocumentStoreFactory().CreateAsync(DocumentStoreOptions.ForInMemory());
         await _store.CreateTableAsync<Reading>();
         await _store.UpsertAsync(Row.Id, Row);
     }
 
-    public async Task DisposeAsync() => await _store.DisposeAsync();
+    public async ValueTask DisposeAsync() => await _store.DisposeAsync();
 
     private async Task AssertMatchesAsync(string jsonPath, object value)
     {

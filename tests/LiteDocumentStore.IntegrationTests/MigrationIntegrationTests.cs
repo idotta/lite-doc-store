@@ -9,12 +9,12 @@ public class MigrationIntegrationTests : IAsyncLifetime
 {
     private IDocumentStore _store = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         _store = await new DocumentStoreFactory().CreateAsync(DocumentStoreOptions.ForInMemory());
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         await _store.DisposeAsync();
     }

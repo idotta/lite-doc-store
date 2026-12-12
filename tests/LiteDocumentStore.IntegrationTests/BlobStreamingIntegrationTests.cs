@@ -13,9 +13,9 @@ public class BlobStreamingIntegrationTests : IAsyncLifetime
 {
     private readonly List<string> _databasePaths = [];
 
-    public Task InitializeAsync() => Task.CompletedTask;
+    public ValueTask InitializeAsync() => ValueTask.CompletedTask;
 
-    public Task DisposeAsync()
+    public ValueTask DisposeAsync()
     {
         // A read stream holds its connection until disposed or finalized.
         GC.Collect();
@@ -39,7 +39,7 @@ public class BlobStreamingIntegrationTests : IAsyncLifetime
             }
         }
 
-        return Task.CompletedTask;
+        return ValueTask.CompletedTask;
     }
 
     private sealed record Doc(string Name);
