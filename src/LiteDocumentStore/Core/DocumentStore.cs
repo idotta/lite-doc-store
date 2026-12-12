@@ -10,7 +10,7 @@ namespace LiteDocumentStore;
 /// <summary>
 /// A high-performance document store for storing JSON objects in SQLite.
 /// Uses raw ADO.NET (Microsoft.Data.Sqlite) with explicit parameter binding and JSONB
-/// storage (SQLite 3.45+).
+/// storage (JSONB needs SQLite 3.45; the store requires 3.54.1).
 /// </summary>
 /// <remarks>
 /// The store owns a <see cref="SqliteConnectionPool"/> and rents a connection per operation,

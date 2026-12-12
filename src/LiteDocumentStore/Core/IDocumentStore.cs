@@ -198,8 +198,8 @@ public interface IDocumentStore : IDocumentOperations, IAsyncDisposable, IDispos
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Checks that the store can reach the database and that SQLite is new enough for JSONB
-    /// (3.45+).
+    /// Checks that the store can reach the database and that the loaded SQLite is at least the
+    /// 3.54.1 the store requires (JSONB alone needs 3.45).
     /// </summary>
     /// <param name="cancellationToken">A token to cancel the check</param>
     /// <returns>
