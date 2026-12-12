@@ -17,14 +17,14 @@ public sealed class PatchIntegrationTests : IAsyncLifetime
 
     private IDocumentStore _store = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         _store = await new DocumentStoreFactory().CreateAsync(DocumentStoreOptions.ForInMemory());
         await _store.CreateTableAsync<Gadget>();
         await _store.UpsertAsync(Seed.Id, Seed);
     }
 
-    public async Task DisposeAsync() => await _store.DisposeAsync();
+    public async ValueTask DisposeAsync() => await _store.DisposeAsync();
 
     // Reads the document as stored, so a test can assert the JSON shape a patch wrote rather
     // than what deserialization makes of it.

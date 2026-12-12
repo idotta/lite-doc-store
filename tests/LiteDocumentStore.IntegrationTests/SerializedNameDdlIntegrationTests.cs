@@ -36,7 +36,7 @@ public sealed class SerializedNameDdlIntegrationTests : IAsyncLifetime
 
     private IDocumentStore _store = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         var options = DocumentStoreOptions.ForInMemory();
 
@@ -52,7 +52,7 @@ public sealed class SerializedNameDdlIntegrationTests : IAsyncLifetime
         await _store.CreateTableAsync<Member>();
     }
 
-    public async Task DisposeAsync() => await _store.DisposeAsync();
+    public async ValueTask DisposeAsync() => await _store.DisposeAsync();
 
     private Task<string?> IndexDdlAsync(string indexName) =>
         _store.ExecuteRawAsync((connection, ct) => connection.QueryFirstStringAsync(

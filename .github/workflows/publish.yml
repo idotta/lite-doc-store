@@ -38,7 +38,7 @@ jobs:
         run: dotnet build LiteDocumentStore.slnx --no-restore --configuration Release -p:Version="$VERSION"
 
       - name: Test
-        run: dotnet test LiteDocumentStore.slnx --no-build --configuration Release
+        run: dotnet test --solution LiteDocumentStore.slnx --no-build --configuration Release
 
       - name: Pack
         run: dotnet pack src/LiteDocumentStore/LiteDocumentStore.csproj --configuration Release --output . -p:Version="$VERSION" -p:PackageVersion="$VERSION" -p:ExposeInternalsToTests=false

@@ -26,7 +26,7 @@ public sealed class ConcurrencyRaceIntegrationTests : IAsyncLifetime
 
     private IDocumentStore _store = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         var options = DocumentStoreOptions.ForFile(_databasePath);
         options.MaxPoolSize = 16;
@@ -204,7 +204,7 @@ public sealed class ConcurrencyRaceIntegrationTests : IAsyncLifetime
         });
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         await _store.DisposeAsync();
 
