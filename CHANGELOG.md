@@ -41,12 +41,14 @@ exactly one `e_sqlite3`, with no build workaround.
 
 ### Tests and CI
 
-- An integration test pins the engine a raw `SqliteConnection` loads at `sqlite_version()` = 3.55.0,
-  so the direct `SQLite` reference is proven to win over the bundle's 3.53.4.
+- An integration test requires the engine a raw `SqliteConnection` loads to report
+  `sqlite_version()` ≥ 3.55.0, so the direct `SQLite` reference is proven to win over the bundle's
+  3.53.4.
 - The AOT gate prints the engine version, and CI fails unless the publish folder holds exactly one
   `e_sqlite3` and `SQLitePCLRaw.lib.e_sqlite3` is absent from the dependency graph.
-- The Pack job reads the packed nuspec and fails unless it depends on `SQLite` ≥ 3.54.1 and
-  Microsoft.Data.Sqlite 11.0.1, and not on `SQLitePCLRaw.lib.e_sqlite3`.
+- The Pack job reads the packed nuspec and fails unless its `SQLite` and Microsoft.Data.Sqlite
+  dependencies match `Directory.Packages.props`, `SQLite` is ≥ 3.54.1, and it does not depend on
+  `SQLitePCLRaw.lib.e_sqlite3`.
 
 ## [0.8.0] - 2026-10-06
 

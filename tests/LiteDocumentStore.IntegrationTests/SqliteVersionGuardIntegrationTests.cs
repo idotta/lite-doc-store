@@ -120,9 +120,9 @@ public sealed class SqliteVersionGuardIntegrationTests
     public async Task BundledEngine_IsTheDirectlyReferencedSQLitePackage()
     {
         // A raw SqliteConnection, so the guard never runs and this sees the engine the package
-        // graph actually loads. It pins that the direct `SQLite` 3.55.0 reference wins over the
+        // graph actually loads. At least 3.55.0 proves the direct `SQLite` reference wins over the
         // 3.53.4 SQLitePCLRaw.bundle_e_sqlite3 asks for, and that no older e_sqlite3 (such as
-        // SQLitePCLRaw.lib.e_sqlite3, which stops at 3.53.3) came back. Bump it with the package.
+        // SQLitePCLRaw.lib.e_sqlite3, which stops at 3.53.3) came back; a later bump still passes.
         using var connection = new SqliteConnection("Data Source=:memory:");
         await connection.OpenAsync();
         using var command = connection.CreateCommand();
@@ -130,7 +130,8 @@ public sealed class SqliteVersionGuardIntegrationTests
         var reported = (string?)await command.ExecuteScalarAsync();
 
         Assert.True(Version.TryParse(reported, out var version), $"unparsable sqlite_version(): '{reported}'");
-        Assert.Equal(new Version(3, 55, 0), version);
+        Assert.True(version >= new Version(3, 55, 0),
+            $"the loaded SQLite is {version}; expected the direct 3.55.0+ reference");
     }
 
     [Fact]

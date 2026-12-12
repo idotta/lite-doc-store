@@ -159,16 +159,20 @@ jobs:
         done
 
         # What consumers get is the nuspec's dependency list, not this repo's lock state: the
-        # SQLite engine at or above the guard's floor, the provider #148 moved to, and never the
-        # old lib.e_sqlite3 packaging (same native file name; two engines would compete).
+        # versions Directory.Packages.props pins, the SQLite engine at or above the guard's floor,
+        # and never the old lib.e_sqlite3 packaging (same native file name; two engines would
+        # compete). Expected versions come from the props file so a Dependabot bump stays green.
         nuspec=$(unzip -p "$nupkg" '*.nuspec')
         dep_version() { grep -oP "<dependency id=\"$1\" version=\"\[?\K[^\"\],]+" <<<"$nuspec" | head -n1; }
+        pinned() { grep -oP "<PackageVersion Include=\"$1\" Version=\"\K[^\"]+" Directory.Packages.props; }
+        want_sqlite=$(pinned 'SQLite'); want_mds=$(pinned 'Microsoft.Data.Sqlite')
+        [ -n "$want_sqlite" ] && [ -n "$want_mds" ] || { echo "could not read pins from Directory.Packages.props"; exit 1; }
         sqlite=$(dep_version 'SQLite')
-        [ -n "$sqlite" ] || { echo "nuspec has no SQLite dependency"; exit 1; }
+        [ "$sqlite" = "$want_sqlite" ] || { echo "nuspec SQLite is '$sqlite', props pins $want_sqlite"; exit 1; }
         [ "$(printf '%s\n' 3.54.1 "$sqlite" | sort -V | head -n1)" = 3.54.1 ] \
           || { echo "nuspec SQLite $sqlite is below 3.54.1"; exit 1; }
         mds=$(dep_version 'Microsoft.Data.Sqlite')
-        [ "$mds" = 11.0.1 ] || { echo "nuspec Microsoft.Data.Sqlite is '$mds', expected 11.0.1"; exit 1; }
+        [ "$mds" = "$want_mds" ] || { echo "nuspec Microsoft.Data.Sqlite is '$mds', props pins $want_mds"; exit 1; }
         if grep -qi 'id="SQLitePCLRaw.lib.e_sqlite3"' <<<"$nuspec"; then
           echo "nuspec depends on SQLitePCLRaw.lib.e_sqlite3"; exit 1
         fi
@@ -222,7 +226,7 @@ jobs:
       run: |
         set -euo pipefail
         ./aot-out/AotVerification | tee aot-run.log
-        grep -E '^sqlite_version\(\)   => ' aot-run.log
+        grep -E '^sqlite_version\(\)   => 3\.' aot-run.log
 
   dependency-audit:
     name: Dependency Audit

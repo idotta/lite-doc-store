@@ -12,13 +12,12 @@
          (owner sqlite.org), which carries the native e_sqlite3. Its only lib asset is net10.0,
          so the library's target is unchanged. -->
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="11.0.1" />
-    <!-- The native engine. bundle_e_sqlite3 3.0.5 asks for SQLite >= 3.53.4; this direct
-         reference lifts every consumer to 3.55.0, past the 3.54.1 floor SqliteVersionGuard enforces
-         (see docs/ARCHITECTURE.md §SQLite version guard for why that floor). Never bring
-         SQLitePCLRaw.lib.e_sqlite3 back: it is the previous packaging of the same engine (it
-         stops at 3.53.3) and ships
-         runtimes/<rid>/native/e_sqlite3 under the same file name, so a consumer would get two
-         engines competing for one output path. -->
+    <!-- The native engine. bundle_e_sqlite3 3.0.5 asks for SQLite >= 3.53.4; this direct reference
+         lifts every consumer to 3.55.0, past the 3.54.1 floor SqliteVersionGuard enforces (see
+         docs/ARCHITECTURE.md §SQLite version guard for why that floor). Never bring
+         SQLitePCLRaw.lib.e_sqlite3 back: it is the previous packaging of the same engine (it stops
+         at 3.53.3) and ships runtimes/<rid>/native/e_sqlite3 under the same file name, so a
+         consumer would get two engines competing for one output path. -->
     <PackageVersion Include="SQLite" Version="3.55.0" />
     <!-- The managed layer Microsoft.Data.Sqlite 11.0.1 itself depends on. Referenced directly
          because the pool calls sqlite3_get_autocommit to decide whether a returned connection

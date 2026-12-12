@@ -153,10 +153,11 @@ arm, for the reasons in the section above.
 
 #### The one version-sensitive shape is refused, not documented
 
-SQLite **3.45.1** — a build of 3.45, the line `jsonb()` shipped in (3.45.0 was
-`SqliteVersionGuard`'s floor until it moved to 3.54.1) — does not unescape a quoted path label at all. So a member that needs the quotes **and** carries a `"` is
-**refused on every engine**, by a `PathMemberFault.QuoteInQuotedMember` arm inside `MemberFault`,
-which consults `MemberNeedsQuoting` rather than restating the quoting condition.
+SQLite **3.45.1** — a build of 3.45, the line `jsonb()` shipped in (3.45.0 was `SqliteVersionGuard`'s
+floor until it moved to 3.54.1) — does not unescape a quoted path label at all. So a member that needs
+the quotes **and** carries a `"` is **refused on every engine**, by a
+`PathMemberFault.QuoteInQuotedMember` arm inside `MemberFault`, which consults `MemberNeedsQuoting`
+rather than restating the quoting condition.
 
 The measurement is the reason. It was first taken against the key `q"k`, which is *not* a spelling
 this library emits — `q"k` needs no quotes under `MemberNeedsQuoting`, so `AppendCanonicalMember`

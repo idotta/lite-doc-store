@@ -24,7 +24,7 @@ internal static class SqlGenerator
     /// <remarks>
     /// Taken from the database rather than bound from the client, so every writer against one
     /// file stamps rows off the same clock. <c>unixepoch('subsec')</c> yields fractional seconds
-    /// (SQLite 3.42+; the store requires 3.45+ for <c>jsonb</c> anyway), so the multiplication
+    /// (SQLite 3.42+; the store requires 3.54.1 anyway), so the multiplication
     /// keeps millisecond resolution instead of truncating to whole seconds.
     /// </remarks>
     private const string NowMillis = "CAST(unixepoch('subsec') * 1000 AS INTEGER)";
@@ -1815,9 +1815,8 @@ internal static class SqlGenerator
     //
     // That third exclusion is a version refusal, measured on SQLite 3.45.1 (a 3.45 build; JSONB
     // shipped in 3.45.0, reached through the system libsqlite3) against 3.53.3 (the build
-    // Microsoft.Data.Sqlite 10.x bundled), for the key "a.b\"c" - a key that
-    // genuinely needs the quotes and also carries a '"', so $."a.b\"c" is a spelling this library
-    // really emits:
+    // Microsoft.Data.Sqlite 10.x bundled), for the key "a.b\"c" - a key that genuinely needs the
+    // quotes and also carries a '"', so $."a.b\"c" is a spelling this library really emits:
     //
     //   json_extract(doc, '$."a.b\"c"')       3.45.1 -> NULL             3.53.3 -> the value
     //   jsonb_set(jsonb(doc), same path, 99)  3.45.1 -> bad JSON path    3.53.3 -> writes the key
@@ -1827,10 +1826,10 @@ internal static class SqlGenerator
     // defect class JsonPathResolver was fixed to kill. The library therefore refuses the key on
     // every engine rather than letting it work on some and silently miss on others.
     //
-    // SqliteVersionGuard's floor was 3.45.0 when this was measured; it is now 3.54.1 (CVE
-    // fixes), so the store's own connections never run the older engine. The refusal stays anyway:
-    // the database file outlives the process and any JSONB-capable engine (a CLI, another app) can
-    // open it and evaluate the index expression. Relaxing it is a separate decision.
+    // SqliteVersionGuard's floor was 3.45.0 when this was measured; it is now 3.54.1 (CVE fixes),
+    // so the store's own connections never run the older engine. The refusal stays anyway: the
+    // database file outlives the process and any JSONB-capable engine (a CLI, another app) can open
+    // it and evaluate the index expression. Relaxing it is a separate decision.
     //
     // A '"' in a member that does NOT need quoting is untouched: it renders unquoted, where the
     // character is ordinary and both builds resolve it ($.a"b, measured on both). A '\' inside a
