@@ -14,10 +14,10 @@ env:
   DOTNET_VERSION: '10.0.x'
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
-  # Minimum coverage the Build and Test job enforces. Baseline after the transaction-operation
-  # and blob-read-stream tests closed the two classes P3-2 named: line 95.3%, branch 92%,
-  # method 98.6% - the floors sit a couple of points under it so ordinary churn does not
-  # red-light a PR, while a real drop still fails the build.
+  # Minimum coverage the Build and Test job enforces. Baseline as measured by coverlet.MTP after
+  # the move to xunit v3: line 96.3%, branch 92.4%, method 98.5% - the floors sit a couple of
+  # points under it so ordinary churn does not red-light a PR, while a real drop still fails
+  # the build.
   MIN_LINE_COVERAGE: '93'
   MIN_BRANCH_COVERAGE: '90'
   MIN_METHOD_COVERAGE: '96'
@@ -45,6 +45,11 @@ jobs:
       uses: actions/setup-dotnet@v6
       with:
         dotnet-version: ${{ env.DOTNET_VERSION }}
+
+    # global.json selects the test runner but pins no SDK, so a newer SDK preinstalled on the
+    # runner image can be the one that runs. Record which.
+    - name: Show .NET SDK
+      run: dotnet --version
 
     - name: Restore dependencies
       run: dotnet restore
@@ -222,6 +227,11 @@ jobs:
       uses: actions/setup-dotnet@v6
       with:
         dotnet-version: ${{ env.DOTNET_VERSION }}
+
+    # global.json selects the test runner but pins no SDK, so a newer SDK preinstalled on the
+    # runner image can be the one that runs. Record which.
+    - name: Show .NET SDK
+      run: dotnet --version
 
     - name: Restore dependencies
       run: dotnet restore
