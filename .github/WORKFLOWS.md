@@ -163,7 +163,9 @@ workflow `env:` block. It prints one line per metric, so the log names which one
 1. Download the `test-results-ubuntu-latest` artifact and open `coverage-report/index.html` to
    see what the change left uncovered - the gate reads that same report. Only the Linux runner
    produces it; the Windows and macOS artifacts hold TRX files alone.
-2. Reproduce locally with the numbers CI sees:
+2. Reproduce locally with the numbers CI sees. Delete `TestResults/` first: `coverlet.MTP` gives
+   every run's cobertura file a unique, timestamped name, so files from earlier runs would be
+   merged into the report. Then
    `dotnet test --solution LiteDocumentStore.slnx -c Release --results-directory TestResults --coverlet --coverlet-output-format cobertura`
    (xunit v3 on Microsoft.Testing.Platform; coverage comes from `coverlet.MTP`), then the same
    report command the workflow runs -
