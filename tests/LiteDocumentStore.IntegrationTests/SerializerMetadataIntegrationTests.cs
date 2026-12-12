@@ -28,7 +28,7 @@ public sealed class SerializerMetadataIntegrationTests : IAsyncLifetime
     private IDocumentStore _seed = null!;
     private IDocumentStore _restricted = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         var seedOptions = DocumentStoreOptions.ForSharedInMemory(CacheName);
         _seed = await new DocumentStoreFactory().CreateAsync(seedOptions);
@@ -44,7 +44,7 @@ public sealed class SerializerMetadataIntegrationTests : IAsyncLifetime
         _restricted = await new DocumentStoreFactory().CreateAsync(restrictedOptions);
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         await _restricted.DisposeAsync();
         await _seed.DisposeAsync();

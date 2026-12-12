@@ -29,7 +29,7 @@ public class LiteDocumentStoreTestFixture : IAsyncLifetime
     /// <summary>
     /// Initializes the test fixture with a default in-memory database.
     /// </summary>
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         Store = await CreateInMemoryStoreAsync();
     }
@@ -37,7 +37,7 @@ public class LiteDocumentStoreTestFixture : IAsyncLifetime
     /// <summary>
     /// Cleans up all resources created during tests.
     /// </summary>
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         // Dispose all stores
         foreach (var store in _stores)

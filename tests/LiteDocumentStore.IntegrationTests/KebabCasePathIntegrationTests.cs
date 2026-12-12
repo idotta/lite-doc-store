@@ -30,7 +30,7 @@ public sealed class KebabCasePathIntegrationTests : IAsyncLifetime
 
     private IDocumentStore _store = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         var options = DocumentStoreOptions.ForInMemory();
         options.SerializerOptions = new JsonSerializerOptions
@@ -43,7 +43,7 @@ public sealed class KebabCasePathIntegrationTests : IAsyncLifetime
         await _store.CreateTableAsync<Person>();
     }
 
-    public async Task DisposeAsync() => await _store.DisposeAsync();
+    public async ValueTask DisposeAsync() => await _store.DisposeAsync();
 
     // --- The policy really does produce a path the old rule refused ----------------------------
 

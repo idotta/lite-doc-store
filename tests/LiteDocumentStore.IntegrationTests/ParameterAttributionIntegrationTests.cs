@@ -29,7 +29,7 @@ public sealed class ParameterAttributionIntegrationTests : IAsyncLifetime
     private IDocumentStore _store = null!;
     private IDocumentStore _badlyNamedStore = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         _store = await new DocumentStoreFactory().CreateAsync(DocumentStoreOptions.ForInMemory());
         await _store.CreateTableAsync<Gadget>();
@@ -40,7 +40,7 @@ public sealed class ParameterAttributionIntegrationTests : IAsyncLifetime
         _badlyNamedStore = await new DocumentStoreFactory().CreateAsync(options);
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         await _store.DisposeAsync();
         await _badlyNamedStore.DisposeAsync();

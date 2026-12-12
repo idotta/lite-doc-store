@@ -16,9 +16,9 @@ public class BlobReadStreamIntegrationTests : IAsyncLifetime
 {
     private readonly List<string> _databasePaths = [];
 
-    public Task InitializeAsync() => Task.CompletedTask;
+    public ValueTask InitializeAsync() => ValueTask.CompletedTask;
 
-    public Task DisposeAsync()
+    public ValueTask DisposeAsync()
     {
         // A read stream holds its connection until disposed or finalized.
         GC.Collect();
@@ -42,7 +42,7 @@ public class BlobReadStreamIntegrationTests : IAsyncLifetime
             }
         }
 
-        return Task.CompletedTask;
+        return ValueTask.CompletedTask;
     }
 
     private async Task<IDocumentStore> CreateFileStoreAsync(bool enableWal = true)

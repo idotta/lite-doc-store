@@ -330,8 +330,8 @@ Contributions are welcome. The solution is at the repository root, so nothing ne
 
 ```bash
 dotnet build --configuration Release
-dotnet test tests/LiteDocumentStore.UnitTests/LiteDocumentStore.UnitTests.csproj
-dotnet test tests/LiteDocumentStore.IntegrationTests/LiteDocumentStore.IntegrationTests.csproj
+dotnet test --project tests/LiteDocumentStore.UnitTests/LiteDocumentStore.UnitTests.csproj
+dotnet test --project tests/LiteDocumentStore.IntegrationTests/LiteDocumentStore.IntegrationTests.csproj
 dotnet run --project examples/Examples -- all
 ```
 

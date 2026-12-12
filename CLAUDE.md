@@ -14,12 +14,13 @@ keep it as a baseline only), `System.Text.Json`, Native-AOT/trim compatible.
 ## Build, run, test (all from the repo root)
 ```powershell
 dotnet build --configuration Release
-dotnet test tests/LiteDocumentStore.UnitTests/LiteDocumentStore.UnitTests.csproj
-dotnet test tests/LiteDocumentStore.IntegrationTests/LiteDocumentStore.IntegrationTests.csproj
+dotnet test --project tests/LiteDocumentStore.UnitTests/LiteDocumentStore.UnitTests.csproj
+dotnet test --project tests/LiteDocumentStore.IntegrationTests/LiteDocumentStore.IntegrationTests.csproj
 dotnet run --project examples/Examples -- all                            # CI runs this
 dotnet run -c Release --project benchmarks/LiteDocumentStore.Benchmarks
 ```
-Filter with `--filter "Category=Unit"` or `"FullyQualifiedName~Method_Scenario"`.
+Tests are xunit v3 on Microsoft.Testing.Platform (`global.json` selects it). Filter with
+`--filter-trait "Category=Unit"` or `--filter-method "*Method_Scenario*"`, not VSTest `--filter`.
 
 ## Layout
 `src/LiteDocumentStore/` — `Core/` (store, `DocumentOperations`, pool, transactions, `SqlGenerator`,

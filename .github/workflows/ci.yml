@@ -14,10 +14,10 @@ env:
   DOTNET_VERSION: '10.0.x'
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
-  # Minimum coverage the Build and Test job enforces. Baseline after the transaction-operation
-  # and blob-read-stream tests closed the two classes P3-2 named: line 95.3%, branch 92%,
-  # method 98.6% - the floors sit a couple of points under it so ordinary churn does not
-  # red-light a PR, while a real drop still fails the build.
+  # Minimum coverage the Build and Test job enforces. Baseline as measured by coverlet.MTP after
+  # the move to xunit v3: line 96.3%, branch 92.4%, method 98.5% - the floors sit a couple of
+  # points under it so ordinary churn does not red-light a PR, while a real drop still fails
+  # the build.
   MIN_LINE_COVERAGE: '93'
   MIN_BRANCH_COVERAGE: '90'
   MIN_METHOD_COVERAGE: '96'
@@ -46,17 +46,24 @@ jobs:
       with:
         dotnet-version: ${{ env.DOTNET_VERSION }}
 
+    # global.json selects the test runner but pins no SDK, so a newer SDK preinstalled on the
+    # runner image can be the one that runs. Record which.
+    - name: Show .NET SDK
+      run: dotnet --version
+
     - name: Restore dependencies
       run: dotnet restore
 
     - name: Build
       run: dotnet build --configuration Release --no-restore
 
+    # xunit v3 on Microsoft.Testing.Platform (global.json selects the runner): TRX comes from
+    # xunit's own reporter, coverage from coverlet.MTP as cobertura for the report step below.
     - name: Run Unit Tests
-      run: dotnet test tests/LiteDocumentStore.UnitTests/LiteDocumentStore.UnitTests.csproj --configuration Release --verbosity normal --logger "trx;LogFileName=unit-test-results.trx" --collect:"XPlat Code Coverage"
+      run: dotnet test --project tests/LiteDocumentStore.UnitTests/LiteDocumentStore.UnitTests.csproj --configuration Release --no-build --results-directory TestResults --report-xunit-trx --report-xunit-trx-filename unit-test-results.trx --coverlet --coverlet-output-format cobertura
 
     - name: Run Integration Tests
-      run: dotnet test tests/LiteDocumentStore.IntegrationTests/LiteDocumentStore.IntegrationTests.csproj --configuration Release --verbosity normal --logger "trx;LogFileName=integration-test-results.trx" --collect:"XPlat Code Coverage"
+      run: dotnet test --project tests/LiteDocumentStore.IntegrationTests/LiteDocumentStore.IntegrationTests.csproj --configuration Release --no-build --results-directory TestResults --report-xunit-trx --report-xunit-trx-filename integration-test-results.trx --coverlet --coverlet-output-format cobertura
 
     # The examples are compiled by the solution build above; running them is what catches
     # a sample that still compiles but no longer works against the current API.
@@ -71,7 +78,7 @@ jobs:
       if: always() && matrix.os == 'ubuntu-latest'
       run: |
         dotnet tool install --global dotnet-reportgenerator-globaltool
-        reportgenerator -reports:'**/TestResults/**/coverage.cobertura.xml' -targetdir:coverage-report -reporttypes:'Html;MarkdownSummaryGithub;TextSummary;JsonSummary'
+        reportgenerator -reports:'TestResults/coverage.cobertura*.xml' -targetdir:coverage-report -reporttypes:'Html;MarkdownSummaryGithub;TextSummary;JsonSummary'
         cat coverage-report/Summary.txt >> "$GITHUB_STEP_SUMMARY"
 
     # Gates on the numbers the step above already computed. Deliberately not `if: always()`:
@@ -220,6 +227,11 @@ jobs:
       uses: actions/setup-dotnet@v6
       with:
         dotnet-version: ${{ env.DOTNET_VERSION }}
+
+    # global.json selects the test runner but pins no SDK, so a newer SDK preinstalled on the
+    # runner image can be the one that runs. Record which.
+    - name: Show .NET SDK
+      run: dotnet --version
 
     - name: Restore dependencies
       run: dotnet restore
