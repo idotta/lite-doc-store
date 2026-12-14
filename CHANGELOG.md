@@ -9,7 +9,9 @@ is not lost, it is in git — `git log v0.3.0..v0.4.0` for one release, `git tag
 
 ## [Unreleased]
 
-The native SQLite moves to 3.55.0, taken from the sqlite.org `SQLite` package through the
+## [0.9.0] - 2026-12-14
+
+0.9.0 moves the native SQLite to 3.55.0, taken from the sqlite.org `SQLite` package through the
 SQLitePCLRaw 3.x chain, and the store now refuses an engine older than 3.54.1. A consumer gets
 exactly one `e_sqlite3`, with no build workaround.
 
