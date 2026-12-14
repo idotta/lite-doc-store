@@ -3,6 +3,13 @@ name: Publish to NuGet
 on:
   release:
     types: [published]
+  # Re-publishes an existing release tag with the workflow on the dispatched branch, for when the
+  # tag's own copy of this file cannot publish. The tag's source is what gets built and pushed.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish (e.g. v0.9.0)
+        required: true
 
 permissions:
   contents: read
@@ -16,6 +23,8 @@ jobs:
       attestations: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.ref }}
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
@@ -23,10 +32,12 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Resolve and validate version
+        env:
+          TAG_REF: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.ref }}
         run: |
-          version="${GITHUB_REF#refs/tags/v}"
+          version="${TAG_REF#refs/tags/v}"
           if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?(\+[0-9A-Za-z.]+)?$'; then
-            echo "::error::Release tag '$GITHUB_REF' does not resolve to a valid SemVer version."
+            echo "::error::Release tag '$TAG_REF' does not resolve to a valid SemVer version."
             exit 1
           fi
           echo "VERSION=$version" >> "$GITHUB_ENV"
@@ -48,12 +59,22 @@ jobs:
         with:
           subject-path: '*.nupkg'
 
+      # Trusted publishing: trades this job's GitHub OIDC token (id-token: write) for a nuget.org API
+      # key valid for one hour, so no long-lived key is stored. Needs a nuget.org policy for owner
+      # idotta, repository lite-doc-store, workflow file publish.yml.
+      - name: NuGet login (OIDC)
+        id: nuget-login
+        # Pinned by SHA: the only third-party action here, and it receives the publish credential.
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: idotta # nuget.org profile that owns the policy (public: the package owner)
+
       - name: Push package to NuGet
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: dotnet nuget push "*.nupkg" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
 
       - name: Push symbols to NuGet
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: dotnet nuget push "*.snupkg" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
