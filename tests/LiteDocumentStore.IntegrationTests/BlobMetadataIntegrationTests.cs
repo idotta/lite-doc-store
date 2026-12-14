@@ -15,9 +15,9 @@ public class BlobMetadataIntegrationTests : IAsyncLifetime
 {
     private readonly List<string> _databasePaths = [];
 
-    public Task InitializeAsync() => Task.CompletedTask;
+    public ValueTask InitializeAsync() => ValueTask.CompletedTask;
 
-    public Task DisposeAsync()
+    public ValueTask DisposeAsync()
     {
         GC.Collect();
         GC.WaitForPendingFinalizers();
@@ -40,7 +40,7 @@ public class BlobMetadataIntegrationTests : IAsyncLifetime
             }
         }
 
-        return Task.CompletedTask;
+        return ValueTask.CompletedTask;
     }
 
     private sealed record Doc(string Name);

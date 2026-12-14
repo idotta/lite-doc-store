@@ -163,10 +163,13 @@ workflow `env:` block. It prints one line per metric, so the log names which one
 1. Download the `test-results-ubuntu-latest` artifact and open `coverage-report/index.html` to
    see what the change left uncovered - the gate reads that same report. Only the Linux runner
    produces it; the Windows and macOS artifacts hold TRX files alone.
-2. Reproduce locally with the numbers CI sees:
-   `dotnet test LiteDocumentStore.slnx -c Release --collect:"XPlat Code Coverage"`, then the same
+2. Reproduce locally with the numbers CI sees. Delete `TestResults/` first: `coverlet.MTP` gives
+   every run's cobertura file a unique, timestamped name, so files from earlier runs would be
+   merged into the report. Then
+   `dotnet test --solution LiteDocumentStore.slnx -c Release --results-directory TestResults --coverlet --coverlet-output-format cobertura`
+   (xunit v3 on Microsoft.Testing.Platform; coverage comes from `coverlet.MTP`), then the same
    report command the workflow runs -
-   `reportgenerator -reports:'**/TestResults/**/coverage.cobertura.xml' -targetdir:coverage-report -reporttypes:'Html;MarkdownSummaryGithub;TextSummary;JsonSummary'`.
+   `reportgenerator -reports:'TestResults/coverage.cobertura*.xml' -targetdir:coverage-report -reporttypes:'Html;MarkdownSummaryGithub;TextSummary;JsonSummary'`.
    Keep `Html` in the list or step 1's `index.html` is never produced, and keep the glob anchored
    at `TestResults` so a stale cobertura file elsewhere in the tree cannot skew the numbers
 3. The fix is a test, not a lower floor. Raise the floors only when coverage has genuinely
