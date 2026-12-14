@@ -24,8 +24,9 @@ exactly one `e_sqlite3`, with no build workaround.
   is 3.55.0. *Remedy:* load SQLite 3.54.1 or later.
 - **Microsoft.Data.Sqlite 11.0.1** (was 10.0.12), which runs on SQLitePCLRaw 3.x and still targets
   `net10.0`. An application that references Microsoft.Data.Sqlite (≥ 11.0.1), `SQLitePCLRaw.core` or
-  `SQLitePCLRaw.bundle_e_sqlite3` (≥ 3.0.5) directly at a lower version gets NuGet's NU1605 downgrade
-  error and must raise it; one that references `SQLitePCLRaw.lib.e_sqlite3` should drop it.
+  `SQLitePCLRaw.bundle_e_sqlite3` (≥ 3.0.5), or `SQLite` (≥ 3.55.0), directly at a lower version gets
+  NuGet's NU1605 downgrade error and must raise it; one that references `SQLitePCLRaw.lib.e_sqlite3`
+  must drop it.
 
 ### Changed
 
@@ -40,9 +41,14 @@ exactly one `e_sqlite3`, with no build workaround.
 
 ### Tests and CI
 
-- An integration test pins the loaded engine at `sqlite_version()` ≥ 3.54.1.
-- The AOT gate prints and checks the engine version, and CI fails unless the publish folder holds
-  exactly one `e_sqlite3` and `SQLitePCLRaw.lib.e_sqlite3` is absent from the dependency graph.
+- An integration test requires the engine a raw `SqliteConnection` loads to report
+  `sqlite_version()` ≥ 3.55.0, so the direct `SQLite` reference is proven to win over the bundle's
+  3.53.4.
+- The AOT gate prints the engine version, and CI fails unless the publish folder holds exactly one
+  `e_sqlite3` and `SQLitePCLRaw.lib.e_sqlite3` is absent from the dependency graph.
+- The Pack job reads the packed nuspec and fails unless its `SQLite` and Microsoft.Data.Sqlite
+  dependencies match `Directory.Packages.props`, `SQLite` is ≥ 3.54.1, and it does not depend on
+  `SQLitePCLRaw.lib.e_sqlite3`.
 
 ## [0.8.0] - 2026-10-06
 

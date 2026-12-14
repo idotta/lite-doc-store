@@ -17,10 +17,10 @@ Native-AOT / trim compatible.
 dotnet add package LiteDocumentStore
 ```
 
-**Requirements:** .NET 10, and SQLite 3.54.1+ — JSONB needs 3.45, and 3.54.0/3.54.1 fix
-memory-safety CVEs, so the store refuses anything older. The bundled native SQLite (3.55.0, from the
-`SQLite` package) already satisfies this, and every connection is checked as it opens, so an older
-engine fails fast with `UnsupportedSqliteVersionException`.
+**Requirements:** .NET 10, and SQLite 3.54.1+ — JSONB needs 3.45, 3.54.0 fixes memory-safety
+CVEs and 3.54.1 a 32-bit heap overflow, so the store refuses anything older. The bundled native
+SQLite (3.55.0, from the `SQLite` package) already satisfies this, and every connection is checked
+as it opens, so an older engine fails fast with `UnsupportedSqliteVersionException`.
 
 **Upgrading from 0.4.0?** [CHANGELOG.md](CHANGELOG.md) lists what breaks and what to do about each
 one — several of the breaks are silent.

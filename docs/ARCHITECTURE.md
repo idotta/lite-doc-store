@@ -289,19 +289,19 @@ as the empty key would turn a typo into a working statement. The `allowRoot` spl
 the tokenizer preserves it exactly — the bare `$` is refused by the patch targets and the projecting
 DDL, while `$[0]` and `$.""` are keys *below* the root and stay legal wherever a key is.
 
-**A `"` inside a member that needs the quotes is refused — a version refusal, and the evidence is
-the measurement that used to be written here as a caveat.** SQLite 3.45.1, a build of 3.45
-(the line `jsonb()` shipped in; 3.45.0 was the guard's floor until 3.54.1), does not unescape a quoted path label at all. Measured
-on the key `a.b"c` — one that genuinely needs the quotes *and* carries a `"`, so `$."a.b\"c"` is a
-spelling this library really emits — 3.45.1 answers `json_extract` with **NULL** and `jsonb_set` with
-**`bad JSON path`**, while 3.53.3, the build `Microsoft.Data.Sqlite` 10.x bundled, resolves both. On
-3.45.x an index over such a key would therefore be a **valid index
-over a path no row has** — vacuous and silent, the exact defect class `JsonPathResolver` was fixed to
-kill. So the library refuses the key on **every** engine rather than letting it work on some and
-silently miss on others, and points the caller at `ExecuteRawAsync`, which is truthful: on 3.53.3 a
-*bound* path reaches the key. The guard's floor is now 3.54.1, so the store's own connections never
-run 3.45.x; the refusal stays because the file outlives the process and any JSONB-capable engine can
-open it and evaluate the index. Relaxing it is a separate decision.
+**A `"` inside a member that needs the quotes is refused — a version refusal, and the evidence is the
+measurement that used to be written here as a caveat.** SQLite 3.45.1, a build of 3.45 (the line
+`jsonb()` shipped in; 3.45.0 was the guard's floor until 3.54.1), does not unescape a quoted path label
+at all. Measured on the key `a.b"c` — one that genuinely needs the quotes *and* carries a `"`, so
+`$."a.b\"c"` is a spelling this library really emits — 3.45.1 answers `json_extract` with **NULL** and
+`jsonb_set` with **`bad JSON path`**, while 3.53.3, the build `Microsoft.Data.Sqlite` 10.x bundled,
+resolves both. On 3.45.x an index over such a key would therefore be a **valid index over a path no row
+has** — vacuous and silent, the exact defect class `JsonPathResolver` was fixed to kill. So the library
+refuses the key on **every** engine rather than letting it work on some and silently miss on others, and
+points the caller at `ExecuteRawAsync`, which is truthful: on 3.53.3 a *bound* path reaches the key. The
+guard's floor is now 3.54.1, so the store's own connections never run 3.45.x; the refusal stays because
+the file outlives the process and any JSONB-capable engine can open it and evaluate the index. Relaxing
+it is a separate decision.
 
 The refusal is narrow in both directions, and each half is measured rather than judged. A `"` in a
 member that needs **no** quotes is untouched — it renders unquoted, where the character is ordinary
@@ -541,15 +541,15 @@ physical connection as it is opened** and throws `UnsupportedSqliteVersionExcept
 jsonb` or running on an engine with known CVEs; the message says which of the two applies. The engine
 comes from the `SQLite` package (3.55.0), pulled in directly because `SQLitePCLRaw.bundle_e_sqlite3`
 3.0.5 only asks for 3.53.4; `SQLitePCLRaw.lib.e_sqlite3` must stay out of the graph, since it ships a
-same-named `e_sqlite3` and stops at 3.53.3 (CI's AOT job checks the publish folder holds exactly one). The async path reads the version through
-`SchemaIntrospector.GetSqliteVersionAsync`, the sync path queries `SELECT sqlite_version()` directly —
-the introspector is async-only. It lives in the pool, not in `DefaultConnectionFactory`, because
-`IConnectionFactory` is public — a consumer-supplied factory would otherwise open unguarded
-connections. Same reason for `SqlitePageSizeGuard`. The result is deliberately **not cached**.
-`IsHealthyAsync` re-checks through the same guard and maps the exception to `false` at warning level.
-Every failure answers `false` **except a cancelled caller token**, which rethrows
-`OperationCanceledException`: cancellation is the caller's decision, not a verdict on the store.
-**Breaking**, pre-1.0 — `CancellationTests` pinned the old `false`.
+same-named `e_sqlite3` and stops at 3.53.3 (CI's AOT job checks the publish folder holds exactly one).
+The async path reads the version through `SchemaIntrospector.GetSqliteVersionAsync`, the sync path
+queries `SELECT sqlite_version()` directly — the introspector is async-only. It lives in the pool, not
+in `DefaultConnectionFactory`, because `IConnectionFactory` is public — a consumer-supplied factory
+would otherwise open unguarded connections. Same reason for `SqlitePageSizeGuard`. The result is
+deliberately **not cached**. `IsHealthyAsync` re-checks through the same guard and maps the exception to
+`false` at warning level. Every failure answers `false` **except a cancelled caller token**, which
+rethrows `OperationCanceledException`: cancellation is the caller's decision, not a verdict on the
+store. **Breaking**, pre-1.0 — `CancellationTests` pinned the old `false`.
 
 ### Options validation and the snapshot
 

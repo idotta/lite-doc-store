@@ -7,9 +7,10 @@ see what they cost. Where docs conflict with the source, the source wins.
 
 ## What this is
 `LiteDocumentStore` (NuGet) turns one SQLite file into a hybrid document + relational store: objects
-are stored as **JSONB** (SQLite ≥ 3.45), tables stay open to raw SQL via `ExecuteRawAsync`. `net10.0`,
-C# 14, nullable on. Raw ADO.NET over `Microsoft.Data.Sqlite` (no Dapper in the library — benchmarks
-keep it as a baseline only), `System.Text.Json`, Native-AOT/trim compatible.
+are stored as **JSONB** (needs SQLite 3.45; the library requires 3.54.1), tables stay open to raw SQL
+via `ExecuteRawAsync`. `net10.0`, C# 14, nullable on. Raw ADO.NET over `Microsoft.Data.Sqlite` (no
+Dapper in the library — benchmarks keep it as a baseline only), `System.Text.Json`, Native-AOT/trim
+compatible.
 
 ## Build, run, test (all from the repo root)
 ```powershell

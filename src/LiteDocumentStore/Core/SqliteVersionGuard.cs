@@ -93,8 +93,9 @@ internal static class SqliteVersionGuard
             var consequence = version < JsonbVersion
                 ? $"Documents are stored with the jsonb() function, which SQLite {JsonbVersion} " +
                   "introduced, so every write would fail with 'no such function: jsonb'."
-                : $"Releases before {MinimumVersion} carry memory-safety CVEs fixed in 3.54.0 and " +
-                  $"{MinimumVersion} (see https://www.sqlite.org/cves.html).";
+                : "Releases before 3.54.0 carry memory-safety CVEs it fixes " +
+                  $"(see https://www.sqlite.org/cves.html), and {MinimumVersion} adds a fix for a " +
+                  "heap-buffer overflow on 32-bit builds.";
             throw new UnsupportedSqliteVersionException(
                 $"LiteDocumentStore requires SQLite {MinimumVersion} or later, but the loaded " +
                 $"library reports {version}. {consequence} Update the SQLite package reference " +

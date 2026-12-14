@@ -7,8 +7,8 @@ description: How to use the LiteDocumentStore .NET library (NuGet `LiteDocumentS
 
 A hybrid document + relational store over a single SQLite file. Stores C# objects as SQLite **JSONB**
 in uniform tables (`id TEXT PRIMARY KEY, data BLOB, version INTEGER`); the same tables stay open to raw
-SQL through `ExecuteRawAsync`. `net10.0`, SQLite 3.54.1+ (3.55.0 bundled through the `SQLite` package; don't add
-`SQLitePCLRaw.lib.e_sqlite3`), Native-AOT compatible. Namespace
+SQL through `ExecuteRawAsync`. `net10.0`, SQLite 3.54.1+ (3.55.0 bundled through the `SQLite`
+package; don't add `SQLitePCLRaw.lib.e_sqlite3`), Native-AOT compatible. Namespace
 `LiteDocumentStore`; exceptions in `LiteDocumentStore.Exceptions`.
 
 Covers document CRUD, JSON-path queries, optimistic concurrency, expression indexes, blobs, migrations
