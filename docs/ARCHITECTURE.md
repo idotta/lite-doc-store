@@ -32,12 +32,13 @@ Everything runs from the repository root — the solution is there, so no comman
 dotnet build --configuration Release
 
 # Test — unit (fast, isolated) and integration (real in-memory SQLite) are separate projects
-dotnet test tests/LiteDocumentStore.UnitTests/LiteDocumentStore.UnitTests.csproj
-dotnet test tests/LiteDocumentStore.IntegrationTests/LiteDocumentStore.IntegrationTests.csproj
+dotnet test --project tests/LiteDocumentStore.UnitTests/LiteDocumentStore.UnitTests.csproj
+dotnet test --project tests/LiteDocumentStore.IntegrationTests/LiteDocumentStore.IntegrationTests.csproj
 
-# Single test / filter (tests are tagged with [Trait("Category", ...)] and named Method_Scenario_Expected)
-dotnet test --filter "Category=Unit"
-dotnet test --filter "FullyQualifiedName~UpsertAsync_InsertsNewRecord"
+# Single test / filter. xunit v3 on Microsoft.Testing.Platform, so xunit filter switches, not
+# VSTest --filter. Tests carry [Trait("Category", ...)] and are named Method_Scenario_Expected.
+dotnet test --project tests/LiteDocumentStore.UnitTests --filter-trait "Category=Unit"
+dotnet test --project tests/LiteDocumentStore.IntegrationTests --filter-method "*UpsertAsync_InsertsNewRecord*"
 
 # Examples (every sample, or one by name)
 dotnet run --project examples/Examples -- all

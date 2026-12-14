@@ -16,13 +16,13 @@ public sealed class IndexOptionsIntegrationTests : IAsyncLifetime
 
     private IDocumentStore _store = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         _store = await new DocumentStoreFactory().CreateAsync(DocumentStoreOptions.ForInMemory());
         await _store.CreateTableAsync<Member>();
     }
 
-    public async Task DisposeAsync() => await _store.DisposeAsync();
+    public async ValueTask DisposeAsync() => await _store.DisposeAsync();
 
     private Task<string?> IndexDdlAsync(string indexName) =>
         _store.ExecuteRawAsync((connection, ct) => connection.QueryFirstStringAsync(
