@@ -11,6 +11,12 @@ updates:
       interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 10
+    # Microsoft.Extensions.* is a package dependency: keep the lowest floor that works, so a major
+    # (11.x) would push 11.x assemblies onto .NET 10 LTS consumers. Ignore conditions apply to
+    # version updates only; security updates still come through.
+    ignore:
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
     labels:
       - "dependencies"
       - "nuget"
