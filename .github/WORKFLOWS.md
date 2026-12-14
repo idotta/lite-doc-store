@@ -32,17 +32,20 @@ Core CI: the code builds, tests pass, the samples still run against the current 
 ### 2. Publish Workflow (`publish.yml`)
 
 **Triggers:**
-- When a release is published on GitHub (no manual dispatch)
+- When a release is published on GitHub
+- Manually (`workflow_dispatch`) with a `tag` input, to re-publish an existing release tag using the workflow on the dispatched branch — e.g. when the tag's own copy of `publish.yml` cannot publish. The tag's source is checked out, built and pushed
 
 **Steps (single `deploy` job):**
-- Resolves `VERSION` from the release tag (`refs/tags/vX.Y.Z`) **before** building, and passes `-p:Version=` to build and pack, so the assembly version and the package version always match
-- Validates the resolved version against SemVer and fails the job otherwise. Git allows shell metacharacters (`;`, backticks) in a tag name, so the value is also read as `"$VERSION"` from the step environment rather than expanded into the `run` script by `${{ }}` — template expansion happens before Bash parses the line, which would let anyone who can publish a release inject a command ahead of attestation and push. Same reason `NUGET_API_KEY` is passed via `env:`
+- Resolves `VERSION` from the release tag (`refs/tags/vX.Y.Z`, or the `tag` input on dispatch) **before** building, and passes `-p:Version=` to build and pack, so the assembly version and the package version always match
+- Validates the resolved version against SemVer and fails the job otherwise. Git allows shell metacharacters (`;`, backticks) in a tag name, so the value is also read as `"$VERSION"` from the step environment rather than expanded into the `run` script by `${{ }}` — template expansion happens before Bash parses the line, which would let anyone who can publish a release inject a command ahead of attestation and push. Same reason the tag ref and `NUGET_API_KEY` are passed via `env:`
 - Builds, tests, packs (symbols included as `.snupkg` via the csproj)
 - Attests build provenance for the packed nupkg
-- Pushes `*.nupkg` and `*.snupkg` separately, both with `--skip-duplicate`
+- Logs in to nuget.org with trusted publishing (`NuGet/login` v1.2.0, pinned by commit SHA): the job's GitHub OIDC token (`id-token: write`) is exchanged for an API key valid for one hour; no long-lived key is stored
+- Pushes `*.nupkg` and `*.snupkg` separately with that key, both with `--skip-duplicate`
 
 **Required setup:**
-- `NUGET_API_KEY` repository secret
+- A trusted publishing policy on nuget.org (username → Trusted Publishing): repository owner `idotta`, repository `lite-doc-store`, workflow file `publish.yml`, no environment, scope "push new versions" with glob `LiteDocumentStore`
+- The workflow passes `user: idotta`, the nuget.org profile that owns the policy (the package owner, public on nuget.org); change it there if ownership moves
 
 **How to Publish:**
 - Create a release on GitHub with a tag like `v1.0.0`; the workflow publishes to NuGet.org
@@ -82,14 +85,16 @@ Dependabot is configured to automatically check for updates:
 
 ## Setup Instructions
 
-### 1. Required Secrets
+### 1. NuGet trusted publishing
 
-Add these secrets to your repository settings:
+Publishing uses no API key secret. Instead:
 
-- `NUGET_API_KEY`: Your NuGet.org API key
-  - Get it from https://www.nuget.org/account/apikeys
-  - Requires "Push" permission
-  - Set expiration as needed
+- On nuget.org, click your username → **Trusted Publishing** and add a policy: repository owner
+  `idotta`, repository `lite-doc-store`, workflow file `publish.yml` (file name only), environment
+  empty. Scope: push new versions only, glob pattern `LiteDocumentStore` (the exact package ID — a
+  wider glob would let this workflow push any package the owner holds).
+
+See https://learn.microsoft.com/nuget/nuget-org/trusted-publishing.
 
 ### 2. Repository Settings
 
@@ -150,7 +155,7 @@ workflow, never uploaded to a coverage service, so a Codecov badge would render 
 
 ### Publish Failures
 
-1. Verify `NUGET_API_KEY` secret is set correctly
+1. Verify the nuget.org trusted publishing policy is active (a policy created for a private repo stays temporary until its first publish) and the workflow's `user:` names its owner
 2. Check that the version number doesn't already exist on NuGet.org
 3. Ensure the package ID `LiteDocumentStore` is available or owned by you
 
