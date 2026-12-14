@@ -27,6 +27,9 @@ exactly one `e_sqlite3`, with no build workaround.
   `SQLitePCLRaw.bundle_e_sqlite3` (≥ 3.0.5), or `SQLite` (≥ 3.55.0), directly at a lower version gets
   NuGet's NU1605 downgrade error and must raise it; one that references `SQLitePCLRaw.lib.e_sqlite3`
   must drop it.
+- **Microsoft.Extensions.DependencyInjection.Abstractions and Microsoft.Extensions.Logging.Abstractions
+  11.0.1** (were 10.0.12). Both still support `net10.0`. An application that references either directly
+  at a lower version gets NU1605 and must raise it to 11.0.1 or later.
 
 ### Changed
 
